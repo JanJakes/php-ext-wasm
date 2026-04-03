@@ -3,6 +3,7 @@
 
 #include "php.h"
 #include <wasm.h>
+#include <wasmtime/module.h>
 #include <stdbool.h>
 
 #define PHP_WASM_EXTNAME "wasm"
@@ -120,5 +121,23 @@ static inline php_wasm_engine_t *php_wasm_engine_from_obj(zend_object *obj)
 }
 
 void php_wasm_register_engine(void);
+
+/* Module class entry (wasm_module.c) */
+extern zend_class_entry *wasm_ce_Module;
+
+typedef struct {
+	wasmtime_module_t *module;
+	zval engine;
+	zend_object std;
+} php_wasm_module_t;
+
+#define Z_WASM_MODULE_P(zv) php_wasm_module_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_module_t *php_wasm_module_from_obj(zend_object *obj)
+{
+	return (php_wasm_module_t *)((char *)(obj) - XtOffsetOf(php_wasm_module_t, std));
+}
+
+void php_wasm_register_module(void);
 
 #endif /* PHP_WASM_H */
