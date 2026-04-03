@@ -15,6 +15,10 @@
 extern zend_module_entry wasm_module_entry;
 #define phpext_wasm_ptr &wasm_module_entry
 
+#if defined(ZTS) && defined(COMPILE_DL_WASM)
+ZEND_TSRMLS_CACHE_EXTERN()
+#endif
+
 PHP_MINIT_FUNCTION(wasm);
 PHP_MINFO_FUNCTION(wasm);
 

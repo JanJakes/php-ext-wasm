@@ -46,5 +46,8 @@ zend_module_entry wasm_module_entry = {
 };
 
 #ifdef COMPILE_DL_WASM
+# ifdef ZTS
+ZEND_TSRMLS_CACHE_DEFINE()
+# endif
 ZEND_GET_MODULE(wasm)
 #endif
