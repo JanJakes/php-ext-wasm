@@ -168,11 +168,25 @@ void php_wasm_register_store(void);
 /* Linker class entry (wasm_linker.c) */
 extern zend_class_entry *wasm_ce_Linker;
 
-typedef struct {
+/* Forward declaration */
+typedef struct _php_wasm_linker_t php_wasm_linker_t;
+
+/* Host function callback environment */
+typedef struct php_wasm_host_func_env {
+	zval closure;
+	wasm_functype_t *functype;
+	bool has_caller;
+	php_wasm_linker_t *linker_intern;
+	struct php_wasm_host_func_env *next;
+} php_wasm_host_func_env_t;
+
+struct _php_wasm_linker_t {
 	wasmtime_linker_t *linker;
 	zval engine;
+	zval current_store;
+	php_wasm_host_func_env_t *host_funcs;
 	zend_object std;
-} php_wasm_linker_t;
+};
 
 #define Z_WASM_LINKER_P(zv) php_wasm_linker_from_obj(Z_OBJ_P(zv))
 
@@ -182,6 +196,25 @@ static inline php_wasm_linker_t *php_wasm_linker_from_obj(zend_object *obj)
 }
 
 void php_wasm_register_linker(void);
+
+/* Caller class entry (wasm_caller.c) */
+extern zend_class_entry *wasm_ce_Caller;
+
+typedef struct {
+	wasmtime_caller_t *caller;
+	bool valid;
+	zval store;
+	zend_object std;
+} php_wasm_caller_t;
+
+#define Z_WASM_CALLER_P(zv) php_wasm_caller_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_caller_t *php_wasm_caller_from_obj(zend_object *obj)
+{
+	return (php_wasm_caller_t *)((char *)(obj) - XtOffsetOf(php_wasm_caller_t, std));
+}
+
+void php_wasm_register_caller(void);
 
 /* Instance class entry (wasm_instance.c) */
 extern zend_class_entry *wasm_ce_Instance;

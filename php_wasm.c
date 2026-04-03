@@ -17,6 +17,7 @@ PHP_MINIT_FUNCTION(wasm)
 	php_wasm_register_module();
 	php_wasm_register_store();
 	php_wasm_register_linker();
+	php_wasm_register_caller();
 	php_wasm_register_instance();
 	return SUCCESS;
 }
