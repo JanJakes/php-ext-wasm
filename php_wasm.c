@@ -10,6 +10,7 @@
 PHP_MINIT_FUNCTION(wasm)
 {
 	php_wasm_register_enums();
+	php_wasm_register_exceptions();
 	return SUCCESS;
 }
 
