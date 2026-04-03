@@ -13,6 +13,7 @@ PHP_MINIT_FUNCTION(wasm)
 	php_wasm_register_exceptions();
 	php_wasm_register_types();
 	php_wasm_register_config();
+	php_wasm_register_engine();
 	return SUCCESS;
 }
 

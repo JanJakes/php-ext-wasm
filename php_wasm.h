@@ -104,4 +104,21 @@ static inline php_wasm_config_t *php_wasm_config_from_obj(zend_object *obj)
 
 void php_wasm_register_config(void);
 
+/* Engine class entry (wasm_engine.c) */
+extern zend_class_entry *wasm_ce_Engine;
+
+typedef struct {
+	wasm_engine_t *engine;
+	zend_object std;
+} php_wasm_engine_t;
+
+#define Z_WASM_ENGINE_P(zv) php_wasm_engine_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_engine_t *php_wasm_engine_from_obj(zend_object *obj)
+{
+	return (php_wasm_engine_t *)((char *)(obj) - XtOffsetOf(php_wasm_engine_t, std));
+}
+
+void php_wasm_register_engine(void);
+
 #endif /* PHP_WASM_H */
