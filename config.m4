@@ -30,5 +30,5 @@ if test "$PHP_WASM" != "no"; then
   PHP_ADD_LIBRARY_WITH_PATH([wasmtime], [$WASMTIME_DIR/lib], [WASM_SHARED_LIBADD])
 
   PHP_SUBST([WASM_SHARED_LIBADD])
-  PHP_NEW_EXTENSION([wasm], [php_wasm.c], [$ext_shared],, [-std=c11 -Wall -Wextra -Werror -Wno-unused-parameter])
+  PHP_NEW_EXTENSION([wasm], [php_wasm.c wasm_enums.c], [$ext_shared],, [-std=c11 -Wall -Wextra -Werror -Wno-unused-parameter])
 fi

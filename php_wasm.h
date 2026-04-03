@@ -12,4 +12,13 @@ extern zend_module_entry wasm_module_entry;
 PHP_MINIT_FUNCTION(wasm);
 PHP_MINFO_FUNCTION(wasm);
 
+/* Enum class entries (wasm_enums.c) */
+extern zend_class_entry *wasm_ce_ValType;
+extern zend_class_entry *wasm_ce_OptLevel;
+extern zend_class_entry *wasm_ce_TrapCode;
+extern zend_class_entry *wasm_ce_WasiDirPerms;
+extern zend_class_entry *wasm_ce_WasiFilePerms;
+
+void php_wasm_register_enums(void);
+
 #endif /* PHP_WASM_H */

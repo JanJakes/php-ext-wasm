@@ -9,6 +9,7 @@
 
 PHP_MINIT_FUNCTION(wasm)
 {
+	php_wasm_register_enums();
 	return SUCCESS;
 }
 
