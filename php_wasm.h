@@ -5,6 +5,7 @@
 #include <wasm.h>
 #include <wasmtime/module.h>
 #include <wasmtime/store.h>
+#include <wasmtime/linker.h>
 #include <stdbool.h>
 
 #define PHP_WASM_EXTNAME "wasm"
@@ -163,5 +164,106 @@ static inline wasmtime_context_t *php_wasm_store_context(php_wasm_store_t *inter
 }
 
 void php_wasm_register_store(void);
+
+/* Linker class entry (wasm_linker.c) */
+extern zend_class_entry *wasm_ce_Linker;
+
+typedef struct {
+	wasmtime_linker_t *linker;
+	zval engine;
+	zend_object std;
+} php_wasm_linker_t;
+
+#define Z_WASM_LINKER_P(zv) php_wasm_linker_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_linker_t *php_wasm_linker_from_obj(zend_object *obj)
+{
+	return (php_wasm_linker_t *)((char *)(obj) - XtOffsetOf(php_wasm_linker_t, std));
+}
+
+void php_wasm_register_linker(void);
+
+/* Instance class entry (wasm_instance.c) */
+extern zend_class_entry *wasm_ce_Instance;
+
+typedef struct {
+	wasmtime_instance_t instance;
+	zval store;
+	zend_object std;
+} php_wasm_instance_t;
+
+#define Z_WASM_INSTANCE_P(zv) php_wasm_instance_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_instance_t *php_wasm_instance_from_obj(zend_object *obj)
+{
+	return (php_wasm_instance_t *)((char *)(obj) - XtOffsetOf(php_wasm_instance_t, std));
+}
+
+/* Func class entry (wasm_instance.c, methods added in wasm_func.c) */
+extern zend_class_entry *wasm_ce_Func;
+
+typedef struct {
+	wasmtime_func_t func;
+	wasm_functype_t *functype;
+	zval store;
+	zend_object std;
+} php_wasm_func_t;
+
+#define Z_WASM_FUNC_P(zv) php_wasm_func_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_func_t *php_wasm_func_from_obj(zend_object *obj)
+{
+	return (php_wasm_func_t *)((char *)(obj) - XtOffsetOf(php_wasm_func_t, std));
+}
+
+/* Memory class entry (wasm_instance.c, methods added in wasm_memory.c) */
+extern zend_class_entry *wasm_ce_Memory;
+
+typedef struct {
+	wasmtime_memory_t memory;
+	zval store;
+	zend_object std;
+} php_wasm_memory_t;
+
+#define Z_WASM_MEMORY_P(zv) php_wasm_memory_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_memory_t *php_wasm_memory_from_obj(zend_object *obj)
+{
+	return (php_wasm_memory_t *)((char *)(obj) - XtOffsetOf(php_wasm_memory_t, std));
+}
+
+/* Table class entry (wasm_instance.c, methods added in wasm_table.c) */
+extern zend_class_entry *wasm_ce_Table;
+
+typedef struct {
+	wasmtime_table_t table;
+	zval store;
+	zend_object std;
+} php_wasm_table_t;
+
+#define Z_WASM_TABLE_P(zv) php_wasm_table_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_table_t *php_wasm_table_from_obj(zend_object *obj)
+{
+	return (php_wasm_table_t *)((char *)(obj) - XtOffsetOf(php_wasm_table_t, std));
+}
+
+/* Global_ class entry (wasm_instance.c, methods added in wasm_global.c) */
+extern zend_class_entry *wasm_ce_Global;
+
+typedef struct {
+	wasmtime_global_t global;
+	zval store;
+	zend_object std;
+} php_wasm_global_t;
+
+#define Z_WASM_GLOBAL_P(zv) php_wasm_global_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_global_t *php_wasm_global_from_obj(zend_object *obj)
+{
+	return (php_wasm_global_t *)((char *)(obj) - XtOffsetOf(php_wasm_global_t, std));
+}
+
+void php_wasm_register_instance(void);
 
 #endif /* PHP_WASM_H */
