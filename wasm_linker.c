@@ -368,11 +368,7 @@ PHP_METHOD(Wasm_Linker, instantiate)
 		RETURN_THROWS();
 	}
 	if (trap) {
-		wasm_message_t msg;
-		wasm_trap_message(trap, &msg);
-		zend_throw_exception_ex(wasm_ce_TrapException, 0, "%.*s", (int)msg.size, msg.data);
-		wasm_byte_vec_delete(&msg);
-		wasm_trap_delete(trap);
+		php_wasm_throw_trap(trap);
 		RETURN_THROWS();
 	}
 

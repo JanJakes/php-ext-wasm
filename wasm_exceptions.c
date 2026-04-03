@@ -1,4 +1,5 @@
 #include "php_wasm.h"
+#include <Zend/zend_enum.h>
 #include <Zend/zend_exceptions.h>
 #include <wasmtime.h>
 
@@ -88,11 +89,102 @@ void php_wasm_register_exceptions(void)
 	wasm_ce_ResourceLimitException = zend_register_internal_class_ex(&ce, wasm_ce_TrapException);
 }
 
+static const char *php_wasm_trap_code_name(wasmtime_trap_code_t code)
+{
+	switch (code) {
+		case WASMTIME_TRAP_CODE_STACK_OVERFLOW:           return "StackOverflow";
+		case WASMTIME_TRAP_CODE_MEMORY_OUT_OF_BOUNDS:     return "MemoryOutOfBounds";
+		case WASMTIME_TRAP_CODE_HEAP_MISALIGNED:          return "HeapMisaligned";
+		case WASMTIME_TRAP_CODE_TABLE_OUT_OF_BOUNDS:      return "TableOutOfBounds";
+		case WASMTIME_TRAP_CODE_INDIRECT_CALL_TO_NULL:    return "IndirectCallToNull";
+		case WASMTIME_TRAP_CODE_BAD_SIGNATURE:            return "BadSignature";
+		case WASMTIME_TRAP_CODE_INTEGER_OVERFLOW:         return "IntegerOverflow";
+		case WASMTIME_TRAP_CODE_INTEGER_DIVISION_BY_ZERO: return "IntegerDivisionByZero";
+		case WASMTIME_TRAP_CODE_BAD_CONVERSION_TO_INTEGER: return "BadConversionToInteger";
+		case WASMTIME_TRAP_CODE_UNREACHABLE_CODE_REACHED: return "UnreachableCodeReached";
+		case WASMTIME_TRAP_CODE_INTERRUPT:                return "Interrupt";
+		case WASMTIME_TRAP_CODE_OUT_OF_FUEL:              return "OutOfFuel";
+		default:                                          return NULL;
+	}
+}
+
 void php_wasm_throw_trap(wasm_trap_t *trap)
 {
+	/* Extract message */
 	wasm_message_t msg;
 	wasm_trap_message(trap, &msg);
-	zend_throw_exception_ex(wasm_ce_TrapException, 0, "%.*s", (int)msg.size, msg.data);
+	size_t msg_len = msg.size > 0 && msg.data[msg.size - 1] == '\0'
+		? msg.size - 1 : msg.size;
+
+	/* Extract trap code */
+	wasmtime_trap_code_t code;
+	bool has_code = wasmtime_trap_code(trap, &code);
+
+	/* Choose exception class: resource limits get their own subclass */
+	zend_class_entry *ce = wasm_ce_TrapException;
+	if (has_code && (code == WASMTIME_TRAP_CODE_OUT_OF_FUEL
+		|| code == WASMTIME_TRAP_CODE_INTERRUPT)) {
+		ce = wasm_ce_ResourceLimitException;
+	}
+
+	/* Create exception object */
+	zval exception;
+	object_init_ex(&exception, ce);
+	zend_update_property_stringl(zend_ce_exception, Z_OBJ(exception),
+		"message", sizeof("message") - 1, msg.data, msg_len);
 	wasm_byte_vec_delete(&msg);
+
+	/* Set trapCode property */
+	if (has_code) {
+		const char *case_name = php_wasm_trap_code_name(code);
+		if (case_name) {
+			zend_object *enum_case = zend_enum_get_case_cstr(wasm_ce_TrapCode, case_name);
+			if (enum_case) {
+				zval tc;
+				ZVAL_OBJ_COPY(&tc, enum_case);
+				zend_update_property(ce, Z_OBJ(exception),
+					"trapCode", sizeof("trapCode") - 1, &tc);
+				zval_ptr_dtor(&tc);
+			}
+		}
+	}
+
+	/* Build WASM stack trace */
+	wasm_frame_vec_t trace;
+	wasm_trap_trace(trap, &trace);
+
+	zval trace_array;
+	array_init_size(&trace_array, trace.size);
+
+	for (size_t i = 0; i < trace.size; i++) {
+		wasm_frame_t *frame = trace.data[i];
+
+		zval frame_zval;
+		object_init_ex(&frame_zval, wasm_ce_FrameInfo);
+		php_wasm_frameinfo_t *fi = php_wasm_frameinfo_from_obj(Z_OBJ(frame_zval));
+
+		fi->func_index = wasm_frame_func_index(frame);
+		fi->module_offset = wasm_frame_module_offset(frame);
+
+		const wasm_name_t *func_name = wasmtime_frame_func_name(frame);
+		if (func_name && func_name->size > 0) {
+			fi->func_name = zend_string_init(func_name->data, func_name->size, 0);
+		}
+
+		const wasm_name_t *module_name = wasmtime_frame_module_name(frame);
+		if (module_name && module_name->size > 0) {
+			fi->module_name = zend_string_init(module_name->data, module_name->size, 0);
+		}
+
+		add_next_index_zval(&trace_array, &frame_zval);
+	}
+
+	zend_update_property(ce, Z_OBJ(exception),
+		"wasmTrace", sizeof("wasmTrace") - 1, &trace_array);
+	zval_ptr_dtor(&trace_array);
+
+	wasm_frame_vec_delete(&trace);
 	wasm_trap_delete(trap);
+
+	zend_throw_exception_object(&exception);
 }
