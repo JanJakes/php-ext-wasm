@@ -21,14 +21,15 @@ if test "$PHP_WASM" != "no"; then
     AC_MSG_ERROR([wasmtime.h not found. Install the Wasmtime C API or specify its path with --with-wasm=DIR.])
   fi
 
-  dnl Check for the dynamic library
-  if test ! -f "$WASMTIME_DIR/lib/libwasmtime.dylib" && test ! -f "$WASMTIME_DIR/lib/libwasmtime.so"; then
-    AC_MSG_ERROR([libwasmtime shared library not found in $WASMTIME_DIR/lib])
-  fi
-
   PHP_ADD_INCLUDE([$WASMTIME_DIR/include])
-  PHP_ADD_LIBRARY_WITH_PATH([wasmtime], [$WASMTIME_DIR/lib], [WASM_SHARED_LIBADD])
+
+  PHP_CHECK_LIBRARY([wasmtime], [wasmtime_store_new], [
+    PHP_ADD_LIBRARY_WITH_PATH([wasmtime], [$WASMTIME_DIR/lib], [WASM_SHARED_LIBADD])
+    AC_DEFINE([HAVE_WASM], [1], [Define to 1 if the wasm extension is available.])
+  ], [
+    AC_MSG_FAILURE([Wasmtime library not found or unusable in $WASMTIME_DIR/lib])
+  ], [-L$WASMTIME_DIR/lib])
 
   PHP_SUBST([WASM_SHARED_LIBADD])
-  PHP_NEW_EXTENSION([wasm], [php_wasm.c wasm_enums.c wasm_exceptions.c wasm_types.c wasm_config.c wasm_wasi_config.c wasm_engine.c wasm_module.c wasm_store.c wasm_linker.c wasm_caller.c wasm_instance.c wasm_func.c wasm_memory.c wasm_global.c wasm_table.c], [$ext_shared],, [-std=c11 -Wall -Wextra -Werror -Wno-unused-parameter])
+  PHP_NEW_EXTENSION([wasm], [php_wasm.c wasm_enums.c wasm_exceptions.c wasm_types.c wasm_config.c wasm_wasi_config.c wasm_engine.c wasm_module.c wasm_store.c wasm_linker.c wasm_caller.c wasm_instance.c wasm_func.c wasm_memory.c wasm_global.c wasm_table.c], [$ext_shared],, [-std=c11 -Wall -Wextra -Werror -Wno-unused-parameter -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1])
 fi
