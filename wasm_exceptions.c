@@ -103,8 +103,13 @@ static const char *php_wasm_trap_code_name(wasmtime_trap_code_t code)
 		case WASMTIME_TRAP_CODE_BAD_CONVERSION_TO_INTEGER: return "BadConversionToInteger";
 		case WASMTIME_TRAP_CODE_UNREACHABLE_CODE_REACHED: return "UnreachableCodeReached";
 		case WASMTIME_TRAP_CODE_INTERRUPT:                return "Interrupt";
-		case WASMTIME_TRAP_CODE_OUT_OF_FUEL:              return "OutOfFuel";
-		default:                                          return NULL;
+		case WASMTIME_TRAP_CODE_OUT_OF_FUEL:                    return "OutOfFuel";
+		case WASMTIME_TRAP_CODE_ATOMIC_WAIT_NON_SHARED_MEMORY: return "AtomicWaitNonSharedMemory";
+		case WASMTIME_TRAP_CODE_NULL_REFERENCE:                 return "NullReference";
+		case WASMTIME_TRAP_CODE_ARRAY_OUT_OF_BOUNDS:            return "ArrayOutOfBounds";
+		case WASMTIME_TRAP_CODE_ALLOCATION_TOO_LARGE:           return "AllocationTooLarge";
+		case WASMTIME_TRAP_CODE_CAST_FAILURE:                   return "CastFailure";
+		default:                                                return NULL;
 	}
 }
 

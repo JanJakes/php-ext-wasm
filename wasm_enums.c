@@ -44,9 +44,12 @@ void php_wasm_register_enums(void)
 	register_enum_case_long(wasm_ce_TrapCode, "BadConversionToInteger", 8);
 	register_enum_case_long(wasm_ce_TrapCode, "UnreachableCodeReached", 9);
 	register_enum_case_long(wasm_ce_TrapCode, "Interrupt", 10);
-	register_enum_case_long(wasm_ce_TrapCode, "AlwaysTrapAdapter", 11);
-	register_enum_case_long(wasm_ce_TrapCode, "OutOfFuel", 12);
-	register_enum_case_long(wasm_ce_TrapCode, "GuestPanic", 13);
+	register_enum_case_long(wasm_ce_TrapCode, "OutOfFuel", 11);
+	register_enum_case_long(wasm_ce_TrapCode, "AtomicWaitNonSharedMemory", 12);
+	register_enum_case_long(wasm_ce_TrapCode, "NullReference", 13);
+	register_enum_case_long(wasm_ce_TrapCode, "ArrayOutOfBounds", 14);
+	register_enum_case_long(wasm_ce_TrapCode, "AllocationTooLarge", 15);
+	register_enum_case_long(wasm_ce_TrapCode, "CastFailure", 16);
 
 	/* Wasm\WasiDirPerms */
 	wasm_ce_WasiDirPerms = zend_register_internal_enum("Wasm\\WasiDirPerms", IS_LONG, NULL);

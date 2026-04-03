@@ -24,9 +24,12 @@ $expected = [
     'BadConversionToInteger' => 8,
     'UnreachableCodeReached' => 9,
     'Interrupt' => 10,
-    'AlwaysTrapAdapter' => 11,
-    'OutOfFuel' => 12,
-    'GuestPanic' => 13,
+    'OutOfFuel' => 11,
+    'AtomicWaitNonSharedMemory' => 12,
+    'NullReference' => 13,
+    'ArrayOutOfBounds' => 14,
+    'AllocationTooLarge' => 15,
+    'CastFailure' => 16,
 ];
 
 $cases = TrapCode::cases();
@@ -40,7 +43,7 @@ foreach ($expected as $name => $value) {
 
 // Verify from() works
 var_dump(TrapCode::from(0) === TrapCode::StackOverflow);
-var_dump(TrapCode::from(13) === TrapCode::GuestPanic);
+var_dump(TrapCode::from(16) === TrapCode::CastFailure);
 
 // Verify tryFrom() returns null for invalid values
 var_dump(TrapCode::tryFrom(99));
@@ -48,6 +51,12 @@ var_dump(TrapCode::tryFrom(99));
 --EXPECT--
 bool(true)
 string(3) "int"
+bool(true)
+bool(true)
+bool(true)
+bool(true)
+bool(true)
+bool(true)
 bool(true)
 bool(true)
 bool(true)
