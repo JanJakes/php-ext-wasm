@@ -345,7 +345,15 @@ PHP_METHOD(Wasm_Linker, instantiate)
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(store_zv);
 	php_wasm_module_t *module_intern = Z_WASM_MODULE_P(module_zv);
 
-	/* Store the current store so host callbacks can access it */
+	/*
+	 * Store the current store so host callbacks can access it.
+	 *
+	 * Limitation: current_store always refers to the Store from the most
+	 * recent instantiate() call. If the same Linker is used to create
+	 * instances with different Stores, host callbacks invoked via an
+	 * earlier instance's functions will see the wrong Store reference.
+	 * In practice, a Linker is typically paired with a single Store.
+	 */
 	zval_ptr_dtor(&intern->current_store);
 	ZVAL_COPY(&intern->current_store, store_zv);
 
