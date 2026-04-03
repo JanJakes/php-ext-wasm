@@ -86,4 +86,22 @@ bool php_wasm_valkind_to_valtype_zval(wasm_valkind_t kind, zval *result);
 
 void php_wasm_register_types(void);
 
+/* Config class entry (wasm_config.c) */
+extern zend_class_entry *wasm_ce_Config;
+
+typedef struct {
+	wasm_config_t *config;
+	bool consumed;
+	zend_object std;
+} php_wasm_config_t;
+
+#define Z_WASM_CONFIG_P(zv) php_wasm_config_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_config_t *php_wasm_config_from_obj(zend_object *obj)
+{
+	return (php_wasm_config_t *)((char *)(obj) - XtOffsetOf(php_wasm_config_t, std));
+}
+
+void php_wasm_register_config(void);
+
 #endif /* PHP_WASM_H */
