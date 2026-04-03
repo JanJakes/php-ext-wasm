@@ -269,6 +269,9 @@ void php_wasm_register_instance(void);
 /* Func methods (wasm_func.c) */
 extern const zend_function_entry wasm_func_methods[];
 
+/* Memory methods (wasm_memory.c) */
+extern const zend_function_entry wasm_memory_methods[];
+
 /* Trap helper (wasm_exceptions.c) */
 void php_wasm_throw_trap(wasm_trap_t *trap);
 

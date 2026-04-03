@@ -289,8 +289,19 @@ void php_wasm_register_instance(void)
 		wasm_func_handlers.clone_obj = NULL;
 	}
 
-	REGISTER_EXPORT_CLASS(wasm_ce_Memory, wasm_memory_handlers, "Memory",
-		php_wasm_memory_create_object, php_wasm_memory_free_obj, php_wasm_memory_t);
+	/* Register Memory class with methods from wasm_memory.c */
+	{
+		zend_class_entry _ce;
+		INIT_NS_CLASS_ENTRY(_ce, "Wasm", "Memory", wasm_memory_methods);
+		wasm_ce_Memory = zend_register_internal_class(&_ce);
+		wasm_ce_Memory->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
+		wasm_ce_Memory->create_object = php_wasm_memory_create_object;
+		wasm_ce_Memory->default_object_handlers = &wasm_memory_handlers;
+		memcpy(&wasm_memory_handlers, &std_object_handlers, sizeof(zend_object_handlers));
+		wasm_memory_handlers.offset = XtOffsetOf(php_wasm_memory_t, std);
+		wasm_memory_handlers.free_obj = php_wasm_memory_free_obj;
+		wasm_memory_handlers.clone_obj = NULL;
+	}
 
 	REGISTER_EXPORT_CLASS(wasm_ce_Table, wasm_table_handlers, "Table",
 		php_wasm_table_create_object, php_wasm_table_free_obj, php_wasm_table_t);
