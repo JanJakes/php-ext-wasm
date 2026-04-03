@@ -1,5 +1,6 @@
 #include "php_wasm.h"
 #include <Zend/zend_exceptions.h>
+#include <wasi.h>
 #include <wasmtime.h>
 
 /* ---- Class entry ---- */
@@ -148,6 +149,35 @@ PHP_METHOD(Wasm_Store, setLimits)
 		memories_is_null ? -1 : (int64_t)memories);
 }
 
+PHP_METHOD(Wasm_Store, setWasi)
+{
+	zval *wasi_zval;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJECT_OF_CLASS(wasi_zval, wasm_ce_WasiConfig)
+	ZEND_PARSE_PARAMETERS_END();
+
+	php_wasm_store_t *intern = php_wasm_store_from_obj(Z_OBJ_P(ZEND_THIS));
+	php_wasm_wasi_config_t *wasi_intern = Z_WASM_WASI_CONFIG_P(wasi_zval);
+
+	if (wasi_intern->consumed) {
+		zend_throw_exception(wasm_ce_Exception,
+			"WasiConfig has already been consumed", 0);
+		RETURN_THROWS();
+	}
+
+	wasmtime_context_t *ctx = php_wasm_store_context(intern);
+	wasmtime_error_t *error = wasmtime_context_set_wasi(ctx, wasi_intern->config);
+
+	wasi_intern->consumed = true;
+	wasi_intern->config = NULL; /* ownership transferred */
+
+	if (error) {
+		php_wasm_store_throw_error(error);
+		RETURN_THROWS();
+	}
+}
+
 /* ---- Arginfo ---- */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Wasm_Store___construct, 0, 0, 1)
@@ -165,6 +195,10 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Store_setEpochDeadlin
 	ZEND_ARG_TYPE_INFO(0, ticksBeyondCurrent, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Store_setWasi, 0, 1, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, wasi, Wasm\\WasiConfig, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Store_setLimits, 0, 0, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, memory, IS_LONG, 1, "null")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, tableElements, IS_LONG, 1, "null")
@@ -178,6 +212,7 @@ static const zend_function_entry wasm_store_methods[] = {
 	PHP_ME(Wasm_Store, setFuel, arginfo_class_Wasm_Store_setFuel, ZEND_ACC_PUBLIC)
 	PHP_ME(Wasm_Store, getFuel, arginfo_class_Wasm_Store_getFuel, ZEND_ACC_PUBLIC)
 	PHP_ME(Wasm_Store, setEpochDeadline, arginfo_class_Wasm_Store_setEpochDeadline, ZEND_ACC_PUBLIC)
+	PHP_ME(Wasm_Store, setWasi, arginfo_class_Wasm_Store_setWasi, ZEND_ACC_PUBLIC)
 	PHP_ME(Wasm_Store, setLimits, arginfo_class_Wasm_Store_setLimits, ZEND_ACC_PUBLIC)
 	PHP_FE_END
 };
