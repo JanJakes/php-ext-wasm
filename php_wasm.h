@@ -3,6 +3,7 @@
 
 #include "php.h"
 #include <wasm.h>
+#include <wasi.h>
 #include <wasmtime/module.h>
 #include <wasmtime/store.h>
 #include <wasmtime/linker.h>
@@ -106,6 +107,24 @@ static inline php_wasm_config_t *php_wasm_config_from_obj(zend_object *obj)
 }
 
 void php_wasm_register_config(void);
+
+/* WasiConfig class entry (wasm_wasi_config.c) */
+extern zend_class_entry *wasm_ce_WasiConfig;
+
+typedef struct {
+	wasi_config_t *config;
+	bool consumed;
+	zend_object std;
+} php_wasm_wasi_config_t;
+
+#define Z_WASM_WASI_CONFIG_P(zv) php_wasm_wasi_config_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_wasi_config_t *php_wasm_wasi_config_from_obj(zend_object *obj)
+{
+	return (php_wasm_wasi_config_t *)((char *)(obj) - XtOffsetOf(php_wasm_wasi_config_t, std));
+}
+
+void php_wasm_register_wasi_config(void);
 
 /* Engine class entry (wasm_engine.c) */
 extern zend_class_entry *wasm_ce_Engine;
