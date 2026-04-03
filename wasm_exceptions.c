@@ -1,5 +1,6 @@
 #include "php_wasm.h"
 #include <Zend/zend_exceptions.h>
+#include <wasmtime.h>
 
 zend_class_entry *wasm_ce_Exception;
 zend_class_entry *wasm_ce_CompileException;
@@ -85,4 +86,13 @@ void php_wasm_register_exceptions(void)
 	/* Wasm\ResourceLimitException extends Wasm\TrapException */
 	INIT_NS_CLASS_ENTRY(ce, "Wasm", "ResourceLimitException", NULL);
 	wasm_ce_ResourceLimitException = zend_register_internal_class_ex(&ce, wasm_ce_TrapException);
+}
+
+void php_wasm_throw_trap(wasm_trap_t *trap)
+{
+	wasm_message_t msg;
+	wasm_trap_message(trap, &msg);
+	zend_throw_exception_ex(wasm_ce_TrapException, 0, "%.*s", (int)msg.size, msg.data);
+	wasm_byte_vec_delete(&msg);
+	wasm_trap_delete(trap);
 }

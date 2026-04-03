@@ -266,4 +266,10 @@ static inline php_wasm_global_t *php_wasm_global_from_obj(zend_object *obj)
 
 void php_wasm_register_instance(void);
 
+/* Func methods (wasm_func.c) */
+extern const zend_function_entry wasm_func_methods[];
+
+/* Trap helper (wasm_exceptions.c) */
+void php_wasm_throw_trap(wasm_trap_t *trap);
+
 #endif /* PHP_WASM_H */

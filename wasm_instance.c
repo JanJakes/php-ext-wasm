@@ -275,8 +275,19 @@ static const zend_function_entry wasm_instance_methods[] = {
 
 void php_wasm_register_instance(void)
 {
-	REGISTER_EXPORT_CLASS(wasm_ce_Func, wasm_func_handlers, "Func",
-		php_wasm_func_create_object, php_wasm_func_free_obj, php_wasm_func_t);
+	/* Register Func class with methods from wasm_func.c */
+	{
+		zend_class_entry _ce;
+		INIT_NS_CLASS_ENTRY(_ce, "Wasm", "Func", wasm_func_methods);
+		wasm_ce_Func = zend_register_internal_class(&_ce);
+		wasm_ce_Func->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
+		wasm_ce_Func->create_object = php_wasm_func_create_object;
+		wasm_ce_Func->default_object_handlers = &wasm_func_handlers;
+		memcpy(&wasm_func_handlers, &std_object_handlers, sizeof(zend_object_handlers));
+		wasm_func_handlers.offset = XtOffsetOf(php_wasm_func_t, std);
+		wasm_func_handlers.free_obj = php_wasm_func_free_obj;
+		wasm_func_handlers.clone_obj = NULL;
+	}
 
 	REGISTER_EXPORT_CLASS(wasm_ce_Memory, wasm_memory_handlers, "Memory",
 		php_wasm_memory_create_object, php_wasm_memory_free_obj, php_wasm_memory_t);
