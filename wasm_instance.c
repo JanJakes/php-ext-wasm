@@ -303,11 +303,33 @@ void php_wasm_register_instance(void)
 		wasm_memory_handlers.clone_obj = NULL;
 	}
 
-	REGISTER_EXPORT_CLASS(wasm_ce_Table, wasm_table_handlers, "Table",
-		php_wasm_table_create_object, php_wasm_table_free_obj, php_wasm_table_t);
+	/* Register Table class with methods from wasm_table.c */
+	{
+		zend_class_entry _ce;
+		INIT_NS_CLASS_ENTRY(_ce, "Wasm", "Table", wasm_table_methods);
+		wasm_ce_Table = zend_register_internal_class(&_ce);
+		wasm_ce_Table->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
+		wasm_ce_Table->create_object = php_wasm_table_create_object;
+		wasm_ce_Table->default_object_handlers = &wasm_table_handlers;
+		memcpy(&wasm_table_handlers, &std_object_handlers, sizeof(zend_object_handlers));
+		wasm_table_handlers.offset = XtOffsetOf(php_wasm_table_t, std);
+		wasm_table_handlers.free_obj = php_wasm_table_free_obj;
+		wasm_table_handlers.clone_obj = NULL;
+	}
 
-	REGISTER_EXPORT_CLASS(wasm_ce_Global, wasm_global_handlers, "Global_",
-		php_wasm_global_create_object, php_wasm_global_free_obj, php_wasm_global_t);
+	/* Register Global_ class with methods from wasm_global.c */
+	{
+		zend_class_entry _ce;
+		INIT_NS_CLASS_ENTRY(_ce, "Wasm", "Global_", wasm_global_methods);
+		wasm_ce_Global = zend_register_internal_class(&_ce);
+		wasm_ce_Global->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
+		wasm_ce_Global->create_object = php_wasm_global_create_object;
+		wasm_ce_Global->default_object_handlers = &wasm_global_handlers;
+		memcpy(&wasm_global_handlers, &std_object_handlers, sizeof(zend_object_handlers));
+		wasm_global_handlers.offset = XtOffsetOf(php_wasm_global_t, std);
+		wasm_global_handlers.free_obj = php_wasm_global_free_obj;
+		wasm_global_handlers.clone_obj = NULL;
+	}
 
 	/* Register Instance class */
 	zend_class_entry ce;

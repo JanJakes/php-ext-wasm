@@ -272,6 +272,12 @@ extern const zend_function_entry wasm_func_methods[];
 /* Memory methods (wasm_memory.c) */
 extern const zend_function_entry wasm_memory_methods[];
 
+/* Global_ methods (wasm_global.c) */
+extern const zend_function_entry wasm_global_methods[];
+
+/* Table methods (wasm_table.c) */
+extern const zend_function_entry wasm_table_methods[];
+
 /* Trap helper (wasm_exceptions.c) */
 void php_wasm_throw_trap(wasm_trap_t *trap);
 
