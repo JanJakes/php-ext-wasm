@@ -2,6 +2,8 @@
 #define PHP_WASM_H
 
 #include "php.h"
+#include <wasm.h>
+#include <stdbool.h>
 
 #define PHP_WASM_EXTNAME "wasm"
 #define PHP_WASM_VERSION "0.1.0"
@@ -29,5 +31,59 @@ extern zend_class_entry *wasm_ce_TrapException;
 extern zend_class_entry *wasm_ce_ResourceLimitException;
 
 void php_wasm_register_exceptions(void);
+
+/* Type class entries (wasm_types.c) */
+extern zend_class_entry *wasm_ce_FuncType;
+extern zend_class_entry *wasm_ce_GlobalType;
+extern zend_class_entry *wasm_ce_FrameInfo;
+
+/* FuncType internal struct */
+typedef struct {
+	wasm_functype_t *functype;
+	zend_object std;
+} php_wasm_functype_t;
+
+#define Z_WASM_FUNCTYPE_P(zv) php_wasm_functype_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_functype_t *php_wasm_functype_from_obj(zend_object *obj)
+{
+	return (php_wasm_functype_t *)((char *)(obj) - XtOffsetOf(php_wasm_functype_t, std));
+}
+
+/* GlobalType internal struct */
+typedef struct {
+	wasm_globaltype_t *globaltype;
+	bool owned;
+	zend_object std;
+} php_wasm_globaltype_t;
+
+#define Z_WASM_GLOBALTYPE_P(zv) php_wasm_globaltype_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_globaltype_t *php_wasm_globaltype_from_obj(zend_object *obj)
+{
+	return (php_wasm_globaltype_t *)((char *)(obj) - XtOffsetOf(php_wasm_globaltype_t, std));
+}
+
+/* FrameInfo internal struct */
+typedef struct {
+	zend_string *module_name;
+	zend_string *func_name;
+	uint32_t func_index;
+	size_t module_offset;
+	zend_object std;
+} php_wasm_frameinfo_t;
+
+#define Z_WASM_FRAMEINFO_P(zv) php_wasm_frameinfo_from_obj(Z_OBJ_P(zv))
+
+static inline php_wasm_frameinfo_t *php_wasm_frameinfo_from_obj(zend_object *obj)
+{
+	return (php_wasm_frameinfo_t *)((char *)(obj) - XtOffsetOf(php_wasm_frameinfo_t, std));
+}
+
+/* Shared helpers (wasm_types.c) */
+wasm_valkind_t php_wasm_valtype_to_valkind(zend_long php_val);
+bool php_wasm_valkind_to_valtype_zval(wasm_valkind_t kind, zval *result);
+
+void php_wasm_register_types(void);
 
 #endif /* PHP_WASM_H */
