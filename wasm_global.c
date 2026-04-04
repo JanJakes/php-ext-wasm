@@ -21,6 +21,7 @@ PHP_METHOD(Wasm_Global_, get)
 	ZEND_PARSE_PARAMETERS_NONE();
 
 	php_wasm_global_t *intern = php_wasm_global_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Global_");
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 
@@ -39,6 +40,7 @@ PHP_METHOD(Wasm_Global_, set)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_global_t *intern = php_wasm_global_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Global_");
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 
@@ -76,6 +78,7 @@ PHP_METHOD(Wasm_Global_, getType)
 	ZEND_PARSE_PARAMETERS_NONE();
 
 	php_wasm_global_t *intern = php_wasm_global_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Global_");
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 

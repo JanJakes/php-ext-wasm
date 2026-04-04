@@ -281,9 +281,9 @@ PHP_METHOD(Wasm_GlobalType, getValType)
 
 	php_wasm_globaltype_t *intern = php_wasm_globaltype_from_obj(Z_OBJ_P(ZEND_THIS));
 
-	if (!intern->globaltype) {
-		zend_throw_exception(zend_ce_exception,
-			"GlobalType is not initialized", 0);
+	if (UNEXPECTED(!intern->globaltype)) {
+		zend_throw_exception(wasm_ce_Exception,
+			"Wasm\\GlobalType object is not properly initialized", 0);
 		RETURN_THROWS();
 	}
 
@@ -303,9 +303,9 @@ PHP_METHOD(Wasm_GlobalType, isMutable)
 
 	php_wasm_globaltype_t *intern = php_wasm_globaltype_from_obj(Z_OBJ_P(ZEND_THIS));
 
-	if (!intern->globaltype) {
-		zend_throw_exception(zend_ce_exception,
-			"GlobalType is not initialized", 0);
+	if (UNEXPECTED(!intern->globaltype)) {
+		zend_throw_exception(wasm_ce_Exception,
+			"Wasm\\GlobalType object is not properly initialized", 0);
 		RETURN_THROWS();
 	}
 

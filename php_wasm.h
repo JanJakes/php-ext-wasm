@@ -337,6 +337,14 @@ extern const zend_function_entry wasm_table_methods[];
 /* Trap helper (wasm_exceptions.c) */
 void php_wasm_throw_trap(wasm_trap_t *trap);
 
+/* Construction guard for classes that must not be user-constructed */
+#define WASM_CHECK_INITIALIZED(intern, field, class_name) \
+	if (UNEXPECTED(Z_TYPE((intern)->field) == IS_UNDEF)) { \
+		zend_throw_exception(wasm_ce_Exception, \
+			class_name " object is not properly initialized", 0); \
+		RETURN_THROWS(); \
+	}
+
 /* Value conversion helpers (wasm_val_conv.c) */
 bool php_wasm_val_to_zval(const wasmtime_val_t *val, zval *result, zval *store_zv);
 bool php_wasm_zval_to_val(zval *zv, wasm_valkind_t expected, wasmtime_val_t *result);

@@ -104,6 +104,7 @@ PHP_METHOD(Wasm_Memory, read)
 	}
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	wasmtime_context_t *ctx;
 	uint8_t *data;
 	size_t data_size;
@@ -128,6 +129,7 @@ PHP_METHOD(Wasm_Memory, write)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	wasmtime_context_t *ctx;
 	uint8_t *data;
 	size_t data_size;
@@ -150,6 +152,7 @@ PHP_METHOD(Wasm_Memory, readI32)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	wasmtime_context_t *ctx;
 	uint8_t *data;
 	size_t data_size;
@@ -175,6 +178,7 @@ PHP_METHOD(Wasm_Memory, writeI32)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	wasmtime_context_t *ctx;
 	uint8_t *data;
 	size_t data_size;
@@ -198,6 +202,7 @@ PHP_METHOD(Wasm_Memory, readI64)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	wasmtime_context_t *ctx;
 	uint8_t *data;
 	size_t data_size;
@@ -223,6 +228,7 @@ PHP_METHOD(Wasm_Memory, writeI64)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	wasmtime_context_t *ctx;
 	uint8_t *data;
 	size_t data_size;
@@ -246,6 +252,7 @@ PHP_METHOD(Wasm_Memory, readF32)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	wasmtime_context_t *ctx;
 	uint8_t *data;
 	size_t data_size;
@@ -272,6 +279,7 @@ PHP_METHOD(Wasm_Memory, writeF32)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	wasmtime_context_t *ctx;
 	uint8_t *data;
 	size_t data_size;
@@ -295,6 +303,7 @@ PHP_METHOD(Wasm_Memory, readF64)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	wasmtime_context_t *ctx;
 	uint8_t *data;
 	size_t data_size;
@@ -321,6 +330,7 @@ PHP_METHOD(Wasm_Memory, writeF64)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	wasmtime_context_t *ctx;
 	uint8_t *data;
 	size_t data_size;
@@ -339,6 +349,7 @@ PHP_METHOD(Wasm_Memory, size)
 	ZEND_PARSE_PARAMETERS_NONE();
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 
@@ -359,6 +370,7 @@ PHP_METHOD(Wasm_Memory, grow)
 	}
 
 	php_wasm_memory_t *intern = php_wasm_memory_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Memory");
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 

@@ -23,6 +23,11 @@ PHP_METHOD(Wasm_Func, call)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_func_t *intern = php_wasm_func_from_obj(Z_OBJ_P(ZEND_THIS));
+	if (UNEXPECTED(!intern->functype)) {
+		zend_throw_exception(wasm_ce_Exception,
+			"Wasm\\Func object is not properly initialized", 0);
+		RETURN_THROWS();
+	}
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 
@@ -127,6 +132,11 @@ PHP_METHOD(Wasm_Func, getType)
 	ZEND_PARSE_PARAMETERS_NONE();
 
 	php_wasm_func_t *intern = php_wasm_func_from_obj(Z_OBJ_P(ZEND_THIS));
+	if (UNEXPECTED(!intern->functype)) {
+		zend_throw_exception(wasm_ce_Exception,
+			"Wasm\\Func object is not properly initialized", 0);
+		RETURN_THROWS();
+	}
 
 	object_init_ex(return_value, wasm_ce_FuncType);
 	php_wasm_functype_t *ft_intern = Z_WASM_FUNCTYPE_P(return_value);

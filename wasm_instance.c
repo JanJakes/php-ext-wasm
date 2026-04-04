@@ -139,6 +139,7 @@ PHP_METHOD(Wasm_Instance, getFunc)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_instance_t *intern = php_wasm_instance_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Instance");
 	wasmtime_context_t *ctx = php_wasm_store_context(Z_WASM_STORE_P(&intern->store));
 
 	wasmtime_extern_t item;
@@ -165,6 +166,7 @@ PHP_METHOD(Wasm_Instance, getMemory)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_instance_t *intern = php_wasm_instance_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Instance");
 	wasmtime_context_t *ctx = php_wasm_store_context(Z_WASM_STORE_P(&intern->store));
 
 	wasmtime_extern_t item;
@@ -190,6 +192,7 @@ PHP_METHOD(Wasm_Instance, getTable)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_instance_t *intern = php_wasm_instance_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Instance");
 	wasmtime_context_t *ctx = php_wasm_store_context(Z_WASM_STORE_P(&intern->store));
 
 	wasmtime_extern_t item;
@@ -215,6 +218,7 @@ PHP_METHOD(Wasm_Instance, getGlobal)
 	ZEND_PARSE_PARAMETERS_END();
 
 	php_wasm_instance_t *intern = php_wasm_instance_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Instance");
 	wasmtime_context_t *ctx = php_wasm_store_context(Z_WASM_STORE_P(&intern->store));
 
 	wasmtime_extern_t item;

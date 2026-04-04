@@ -48,6 +48,7 @@ PHP_METHOD(Wasm_Table, get)
 	}
 
 	php_wasm_table_t *intern = php_wasm_table_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Table");
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 
@@ -78,6 +79,7 @@ PHP_METHOD(Wasm_Table, set)
 	}
 
 	php_wasm_table_t *intern = php_wasm_table_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Table");
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 
@@ -104,6 +106,7 @@ PHP_METHOD(Wasm_Table, size)
 	ZEND_PARSE_PARAMETERS_NONE();
 
 	php_wasm_table_t *intern = php_wasm_table_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Table");
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 
@@ -126,6 +129,7 @@ PHP_METHOD(Wasm_Table, grow)
 	}
 
 	php_wasm_table_t *intern = php_wasm_table_from_obj(Z_OBJ_P(ZEND_THIS));
+	WASM_CHECK_INITIALIZED(intern, store, "Wasm\\Table");
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 
