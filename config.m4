@@ -31,5 +31,5 @@ if test "$PHP_WASM" != "no"; then
   ], [-L$WASMTIME_DIR/lib])
 
   PHP_SUBST([WASM_SHARED_LIBADD])
-  PHP_NEW_EXTENSION([wasm], [php_wasm.c wasm_enums.c wasm_exceptions.c wasm_types.c wasm_config.c wasm_wasi_config.c wasm_engine.c wasm_module.c wasm_store.c wasm_linker.c wasm_caller.c wasm_instance.c wasm_func.c wasm_memory.c wasm_global.c wasm_table.c], [$ext_shared],, [-std=c11 -Wall -Wextra -Werror -Wno-unused-parameter -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1])
+  PHP_NEW_EXTENSION([wasm], [php_wasm.c wasm_enums.c wasm_exceptions.c wasm_types.c wasm_val_conv.c wasm_config.c wasm_wasi_config.c wasm_engine.c wasm_module.c wasm_store.c wasm_linker.c wasm_caller.c wasm_instance.c wasm_func.c wasm_memory.c wasm_global.c wasm_table.c], [$ext_shared],, [-std=c11 -Wall -Wextra -Werror -Wno-unused-parameter -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1])
 fi

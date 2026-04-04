@@ -11,92 +11,6 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Wasm_Func_getType, 0, 0, Wasm\\FuncType, 0)
 ZEND_END_ARG_INFO()
 
-/* ---- Helpers ---- */
-
-static bool php_wasm_zval_to_wasmtime_val(zval *zv, wasm_valkind_t expected, wasmtime_val_t *val)
-{
-	switch (expected) {
-		case WASM_I32: {
-			zend_long v = zval_get_long(zv);
-			if (v < INT32_MIN || v > INT32_MAX) {
-				zend_throw_exception_ex(zend_ce_value_error, 0,
-					"Value " ZEND_LONG_FMT " is out of range for i32", v);
-				return false;
-			}
-			val->kind = WASMTIME_I32;
-			val->of.i32 = (int32_t)v;
-			return true;
-		}
-
-		case WASM_I64: {
-			zend_long v = zval_get_long(zv);
-			val->kind = WASMTIME_I64;
-			val->of.i64 = (int64_t)v;
-			return true;
-		}
-
-		case WASM_F32: {
-			double v = zval_get_double(zv);
-			val->kind = WASMTIME_F32;
-			val->of.f32 = (float)v;
-			return true;
-		}
-
-		case WASM_F64: {
-			double v = zval_get_double(zv);
-			val->kind = WASMTIME_F64;
-			val->of.f64 = v;
-			return true;
-		}
-
-		case WASM_FUNCREF: {
-			if (Z_TYPE_P(zv) == IS_NULL) {
-				val->kind = WASMTIME_FUNCREF;
-				memset(&val->of.funcref, 0, sizeof(wasmtime_func_t));
-				return true;
-			}
-			if (Z_TYPE_P(zv) != IS_OBJECT || !instanceof_function(Z_OBJCE_P(zv), wasm_ce_Func)) {
-				zend_type_error("Expected Wasm\\Func or null for funcref parameter");
-				return false;
-			}
-			php_wasm_func_t *func_intern = Z_WASM_FUNC_P(zv);
-			val->kind = WASMTIME_FUNCREF;
-			val->of.funcref = func_intern->func;
-			return true;
-		}
-
-		case WASM_EXTERNREF:
-			zend_throw_exception(wasm_ce_Exception,
-				"externref parameters are not yet supported", 0);
-			return false;
-
-		default:
-			zend_type_error("Unsupported Wasm value type %d", (int)expected);
-			return false;
-	}
-}
-
-static void php_wasm_wasmtime_val_to_zval(const wasmtime_val_t *val, zval *zv)
-{
-	switch (val->kind) {
-		case WASMTIME_I32:
-			ZVAL_LONG(zv, val->of.i32);
-			break;
-		case WASMTIME_I64:
-			ZVAL_LONG(zv, val->of.i64);
-			break;
-		case WASMTIME_F32:
-			ZVAL_DOUBLE(zv, (double)val->of.f32);
-			break;
-		case WASMTIME_F64:
-			ZVAL_DOUBLE(zv, val->of.f64);
-			break;
-		default:
-			ZVAL_NULL(zv);
-			break;
-	}
-}
-
 /* ---- Methods ---- */
 
 PHP_METHOD(Wasm_Func, call)
@@ -133,7 +47,7 @@ PHP_METHOD(Wasm_Func, call)
 	/* Convert PHP arguments to wasmtime values */
 	for (uint32_t i = 0; i < argc; i++) {
 		wasm_valkind_t expected = wasm_valtype_kind(param_types->data[i]);
-		if (!php_wasm_zval_to_wasmtime_val(&args[i], expected, &wasm_args[i])) {
+		if (!php_wasm_zval_to_val(&args[i], expected, &wasm_args[i])) {
 			if (wasm_args != stack_params) {
 				efree(wasm_args);
 			}
@@ -190,12 +104,12 @@ PHP_METHOD(Wasm_Func, call)
 	}
 
 	if (nresults == 1) {
-		php_wasm_wasmtime_val_to_zval(&wasm_results[0], return_value);
+		php_wasm_val_to_zval(&wasm_results[0], return_value, &intern->store);
 	} else {
 		array_init_size(return_value, nresults);
 		for (size_t i = 0; i < nresults; i++) {
 			zval elem;
-			php_wasm_wasmtime_val_to_zval(&wasm_results[i], &elem);
+			php_wasm_val_to_zval(&wasm_results[i], &elem, &intern->store);
 			zend_hash_next_index_insert_new(Z_ARRVAL_P(return_value), &elem);
 		}
 	}

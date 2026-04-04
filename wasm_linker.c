@@ -44,24 +44,10 @@ static wasm_trap_t *php_wasm_host_callback(
 	}
 
 	/* Convert wasmtime args to PHP values */
+	zval *store_zv = (env->linker_intern && Z_TYPE(env->linker_intern->current_store) != IS_UNDEF)
+		? &env->linker_intern->current_store : NULL;
 	for (size_t i = 0; i < nargs; i++) {
-		switch (args[i].kind) {
-			case WASMTIME_I32:
-				ZVAL_LONG(&php_args[arg_offset + i], args[i].of.i32);
-				break;
-			case WASMTIME_I64:
-				ZVAL_LONG(&php_args[arg_offset + i], args[i].of.i64);
-				break;
-			case WASMTIME_F32:
-				ZVAL_DOUBLE(&php_args[arg_offset + i], (double)args[i].of.f32);
-				break;
-			case WASMTIME_F64:
-				ZVAL_DOUBLE(&php_args[arg_offset + i], args[i].of.f64);
-				break;
-			default:
-				ZVAL_NULL(&php_args[arg_offset + i]);
-				break;
-		}
+		php_wasm_val_to_zval(&args[i], &php_args[arg_offset + i], store_zv);
 	}
 
 	/* Call the closure */
@@ -104,26 +90,7 @@ static wasm_trap_t *php_wasm_host_callback(
 	const wasm_valtype_vec_t *result_types = wasm_functype_results(env->functype);
 	if (nresults == 1) {
 		wasm_valkind_t kind = wasm_valtype_kind(result_types->data[0]);
-		switch (kind) {
-			case WASM_I32:
-				results[0].kind = WASMTIME_I32;
-				results[0].of.i32 = (int32_t)zval_get_long(&retval);
-				break;
-			case WASM_I64:
-				results[0].kind = WASMTIME_I64;
-				results[0].of.i64 = (int64_t)zval_get_long(&retval);
-				break;
-			case WASM_F32:
-				results[0].kind = WASMTIME_F32;
-				results[0].of.f32 = (float)zval_get_double(&retval);
-				break;
-			case WASM_F64:
-				results[0].kind = WASMTIME_F64;
-				results[0].of.f64 = zval_get_double(&retval);
-				break;
-			default:
-				break;
-		}
+		php_wasm_zval_to_val(&retval, kind, &results[0]);
 	} else if (nresults > 1 && Z_TYPE(retval) == IS_ARRAY) {
 		HashTable *ht = Z_ARRVAL(retval);
 		for (size_t i = 0; i < nresults; i++) {
@@ -132,26 +99,7 @@ static wasm_trap_t *php_wasm_host_callback(
 				break;
 			}
 			wasm_valkind_t kind = wasm_valtype_kind(result_types->data[i]);
-			switch (kind) {
-				case WASM_I32:
-					results[i].kind = WASMTIME_I32;
-					results[i].of.i32 = (int32_t)zval_get_long(elem);
-					break;
-				case WASM_I64:
-					results[i].kind = WASMTIME_I64;
-					results[i].of.i64 = (int64_t)zval_get_long(elem);
-					break;
-				case WASM_F32:
-					results[i].kind = WASMTIME_F32;
-					results[i].of.f32 = (float)zval_get_double(elem);
-					break;
-				case WASM_F64:
-					results[i].kind = WASMTIME_F64;
-					results[i].of.f64 = zval_get_double(elem);
-					break;
-				default:
-					break;
-			}
+			php_wasm_zval_to_val(elem, kind, &results[i]);
 		}
 	}
 

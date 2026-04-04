@@ -23,61 +23,6 @@ ZEND_END_ARG_INFO()
 
 /* ---- Helpers ---- */
 
-static void php_wasm_table_val_to_zval(const wasmtime_val_t *val, zval *zv, zval *store_zval)
-{
-	switch (val->kind) {
-		case WASMTIME_FUNCREF: {
-			wasmtime_func_t null_func;
-			memset(&null_func, 0, sizeof(wasmtime_func_t));
-			if (memcmp(&val->of.funcref, &null_func, sizeof(wasmtime_func_t)) == 0) {
-				ZVAL_NULL(zv);
-			} else {
-				object_init_ex(zv, wasm_ce_Func);
-				php_wasm_func_t *func_intern = Z_WASM_FUNC_P(zv);
-				func_intern->func = val->of.funcref;
-				ZVAL_COPY(&func_intern->store, store_zval);
-				php_wasm_store_t *store_intern = Z_WASM_STORE_P(store_zval);
-				wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
-				func_intern->functype = wasmtime_func_type(ctx, &func_intern->func);
-			}
-			break;
-		}
-		default:
-			ZVAL_NULL(zv);
-			break;
-	}
-}
-
-static bool php_wasm_table_zval_to_val(zval *zv, wasm_valkind_t expected, wasmtime_val_t *val)
-{
-	switch (expected) {
-		case WASM_FUNCREF: {
-			if (Z_TYPE_P(zv) == IS_NULL) {
-				val->kind = WASMTIME_FUNCREF;
-				memset(&val->of.funcref, 0, sizeof(wasmtime_func_t));
-				return true;
-			}
-			if (Z_TYPE_P(zv) != IS_OBJECT || !instanceof_function(Z_OBJCE_P(zv), wasm_ce_Func)) {
-				zend_type_error("Expected Wasm\\Func or null for funcref table element");
-				return false;
-			}
-			php_wasm_func_t *func_intern = Z_WASM_FUNC_P(zv);
-			val->kind = WASMTIME_FUNCREF;
-			val->of.funcref = func_intern->func;
-			return true;
-		}
-
-		case WASM_EXTERNREF:
-			zend_throw_exception(wasm_ce_Exception,
-				"externref is not yet supported", 0);
-			return false;
-
-		default:
-			zend_type_error("Unsupported table element type %d", (int)expected);
-			return false;
-	}
-}
-
 static wasm_valkind_t php_wasm_table_element_kind(wasmtime_context_t *ctx, const wasmtime_table_t *table)
 {
 	wasm_tabletype_t *tt = wasmtime_table_type(ctx, table);
@@ -114,7 +59,7 @@ PHP_METHOD(Wasm_Table, get)
 		RETURN_THROWS();
 	}
 
-	php_wasm_table_val_to_zval(&val, return_value, &intern->store);
+	php_wasm_val_to_zval(&val, return_value, &intern->store);
 }
 
 PHP_METHOD(Wasm_Table, set)
@@ -139,7 +84,7 @@ PHP_METHOD(Wasm_Table, set)
 	wasm_valkind_t kind = php_wasm_table_element_kind(ctx, &intern->table);
 
 	wasmtime_val_t val;
-	if (!php_wasm_table_zval_to_val(value, kind, &val)) {
+	if (!php_wasm_zval_to_val(value, kind, &val)) {
 		RETURN_THROWS();
 	}
 
@@ -187,7 +132,7 @@ PHP_METHOD(Wasm_Table, grow)
 	wasm_valkind_t kind = php_wasm_table_element_kind(ctx, &intern->table);
 
 	wasmtime_val_t init_val;
-	if (!php_wasm_table_zval_to_val(init, kind, &init_val)) {
+	if (!php_wasm_zval_to_val(init, kind, &init_val)) {
 		RETURN_THROWS();
 	}
 
