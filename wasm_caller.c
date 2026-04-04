@@ -6,13 +6,10 @@
 
 zend_class_entry *wasm_ce_Caller;
 
-/* ---- Object handlers ---- */
-
-static zend_object_handlers wasm_caller_handlers;
 
 /* ---- Object lifecycle ---- */
 
-static zend_object *php_wasm_caller_create_object(zend_class_entry *ce)
+zend_object *php_wasm_caller_create_object(zend_class_entry *ce)
 {
 	php_wasm_caller_t *intern = zend_object_alloc(sizeof(php_wasm_caller_t), ce);
 	intern->caller = NULL;
@@ -23,7 +20,7 @@ static zend_object *php_wasm_caller_create_object(zend_class_entry *ce)
 	return &intern->std;
 }
 
-static void php_wasm_caller_free_obj(zend_object *object)
+void php_wasm_caller_free_obj(zend_object *object)
 {
 	php_wasm_caller_t *intern = php_wasm_caller_from_obj(object);
 	intern->caller = NULL;
@@ -97,32 +94,4 @@ PHP_METHOD(Wasm_Caller, getExport)
 		default:
 			RETURN_NULL();
 	}
-}
-
-/* ---- Arginfo ---- */
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Caller_getExport, 0, 1, IS_MIXED, 0)
-	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry wasm_caller_methods[] = {
-	PHP_ME(Wasm_Caller, getExport, arginfo_class_Wasm_Caller_getExport, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};
-
-/* ---- Registration ---- */
-
-void php_wasm_register_caller(void)
-{
-	zend_class_entry ce;
-
-	INIT_NS_CLASS_ENTRY(ce, "Wasm", "Caller", wasm_caller_methods);
-	wasm_ce_Caller = zend_register_internal_class(&ce);
-	wasm_ce_Caller->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE | ZEND_ACC_NO_DYNAMIC_PROPERTIES;
-	wasm_ce_Caller->create_object = php_wasm_caller_create_object;
-	wasm_ce_Caller->default_object_handlers = &wasm_caller_handlers;
-	memcpy(&wasm_caller_handlers, &std_object_handlers, sizeof(zend_object_handlers));
-	wasm_caller_handlers.offset = XtOffsetOf(php_wasm_caller_t, std);
-	wasm_caller_handlers.free_obj = php_wasm_caller_free_obj;
-	wasm_caller_handlers.clone_obj = NULL;
 }

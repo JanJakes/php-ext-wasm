@@ -2,25 +2,6 @@
 #include <Zend/zend_exceptions.h>
 #include <wasmtime.h>
 
-/* ---- Arginfo ---- */
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Table_get, 0, 1, IS_MIXED, 0)
-	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Table_set, 0, 2, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_MIXED, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Table_size, 0, 0, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Table_grow, 0, 2, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, delta, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, init, IS_MIXED, 0)
-ZEND_END_ARG_INFO()
-
 /* ---- Helpers ---- */
 
 static wasm_valkind_t php_wasm_table_element_kind(wasmtime_context_t *ctx, const wasmtime_table_t *table)
@@ -154,13 +135,3 @@ PHP_METHOD(Wasm_Table, grow)
 
 	RETURN_LONG((zend_long)prev_size);
 }
-
-/* ---- Methods table ---- */
-
-const zend_function_entry wasm_table_methods[] = {
-	PHP_ME(Wasm_Table, get, arginfo_class_Wasm_Table_get, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Table, set, arginfo_class_Wasm_Table_set, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Table, size, arginfo_class_Wasm_Table_size, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Table, grow, arginfo_class_Wasm_Table_grow, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};

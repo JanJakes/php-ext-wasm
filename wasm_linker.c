@@ -7,9 +7,6 @@
 
 zend_class_entry *wasm_ce_Linker;
 
-/* ---- Object handlers ---- */
-
-static zend_object_handlers wasm_linker_handlers;
 
 /* ---- Host function callback ---- */
 
@@ -134,7 +131,7 @@ static void php_wasm_host_func_env_finalizer(void *env_ptr)
 
 /* ---- Object lifecycle ---- */
 
-static zend_object *php_wasm_linker_create_object(zend_class_entry *ce)
+zend_object *php_wasm_linker_create_object(zend_class_entry *ce)
 {
 	php_wasm_linker_t *intern = zend_object_alloc(sizeof(php_wasm_linker_t), ce);
 	intern->linker = NULL;
@@ -146,7 +143,7 @@ static zend_object *php_wasm_linker_create_object(zend_class_entry *ce)
 	return &intern->std;
 }
 
-static void php_wasm_linker_free_obj(zend_object *object)
+void php_wasm_linker_free_obj(zend_object *object)
 {
 	php_wasm_linker_t *intern = php_wasm_linker_from_obj(object);
 
@@ -332,50 +329,4 @@ PHP_METHOD(Wasm_Linker, instantiate)
 	php_wasm_instance_t *inst_intern = Z_WASM_INSTANCE_P(return_value);
 	inst_intern->instance = instance;
 	ZVAL_COPY(&inst_intern->store, store_zv);
-}
-
-/* ---- Arginfo ---- */
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Wasm_Linker___construct, 0, 0, 1)
-	ZEND_ARG_OBJ_INFO(0, engine, Wasm\\Engine, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Linker_defineWasi, 0, 0, IS_VOID, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Linker_defineFunc, 0, 4, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, module, IS_STRING, 0)
-	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
-	ZEND_ARG_OBJ_INFO(0, type, Wasm\\FuncType, 0)
-	ZEND_ARG_OBJ_INFO(0, callback, Closure, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Wasm_Linker_instantiate, 0, 2, Wasm\\Instance, 0)
-	ZEND_ARG_OBJ_INFO(0, store, Wasm\\Store, 0)
-	ZEND_ARG_OBJ_INFO(0, module, Wasm\\Module, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry wasm_linker_methods[] = {
-	PHP_ME(Wasm_Linker, __construct, arginfo_class_Wasm_Linker___construct, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Linker, defineWasi, arginfo_class_Wasm_Linker_defineWasi, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Linker, defineFunc, arginfo_class_Wasm_Linker_defineFunc, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Linker, instantiate, arginfo_class_Wasm_Linker_instantiate, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};
-
-/* ---- Registration ---- */
-
-void php_wasm_register_linker(void)
-{
-	zend_class_entry ce;
-
-	INIT_NS_CLASS_ENTRY(ce, "Wasm", "Linker", wasm_linker_methods);
-	wasm_ce_Linker = zend_register_internal_class(&ce);
-	wasm_ce_Linker->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
-	wasm_ce_Linker->create_object = php_wasm_linker_create_object;
-	wasm_ce_Linker->default_object_handlers = &wasm_linker_handlers;
-	memcpy(&wasm_linker_handlers, &std_object_handlers, sizeof(zend_object_handlers));
-	wasm_linker_handlers.offset = XtOffsetOf(php_wasm_linker_t, std);
-	wasm_linker_handlers.free_obj = php_wasm_linker_free_obj;
-	wasm_linker_handlers.clone_obj = NULL;
 }

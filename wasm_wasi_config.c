@@ -7,13 +7,10 @@
 
 zend_class_entry *wasm_ce_WasiConfig;
 
-/* ---- Object handlers ---- */
-
-static zend_object_handlers wasm_wasi_config_handlers;
 
 /* ---- Object lifecycle ---- */
 
-static zend_object *php_wasm_wasi_config_create_object(zend_class_entry *ce)
+zend_object *php_wasm_wasi_config_create_object(zend_class_entry *ce)
 {
 	php_wasm_wasi_config_t *intern = zend_object_alloc(sizeof(php_wasm_wasi_config_t), ce);
 	intern->config = NULL;
@@ -23,7 +20,7 @@ static zend_object *php_wasm_wasi_config_create_object(zend_class_entry *ce)
 	return &intern->std;
 }
 
-static void php_wasm_wasi_config_free_obj(zend_object *object)
+void php_wasm_wasi_config_free_obj(zend_object *object)
 {
 	php_wasm_wasi_config_t *intern = php_wasm_wasi_config_from_obj(object);
 	if (intern->config && !intern->consumed) {
@@ -299,76 +296,4 @@ PHP_METHOD(Wasm_WasiConfig, preopenDir)
 			"Failed to preopen directory", 0);
 		RETURN_THROWS();
 	}
-}
-
-/* ---- Arginfo ---- */
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Wasm_WasiConfig___construct, 0, 0, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_WasiConfig_setArgv, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, args, IS_ARRAY, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_WasiConfig_setEnv, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, env, IS_ARRAY, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_WasiConfig_setStdinBytes, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_WasiConfig_inheritStdin, 0, 0, IS_VOID, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_WasiConfig_inheritStdout, 0, 0, IS_VOID, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_WasiConfig_inheritStderr, 0, 0, IS_VOID, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_WasiConfig_setStdoutFile, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, path, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_WasiConfig_setStderrFile, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, path, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_WasiConfig_preopenDir, 0, 2, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, hostPath, IS_STRING, 0)
-	ZEND_ARG_TYPE_INFO(0, guestPath, IS_STRING, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, dirPerms, Wasm\\WasiDirPerms, 0, "Wasm\\WasiDirPerms::Read")
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, filePerms, Wasm\\WasiFilePerms, 0, "Wasm\\WasiFilePerms::Read")
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry wasm_wasi_config_methods[] = {
-	PHP_ME(Wasm_WasiConfig, __construct, arginfo_class_Wasm_WasiConfig___construct, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_WasiConfig, setArgv, arginfo_class_Wasm_WasiConfig_setArgv, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_WasiConfig, setEnv, arginfo_class_Wasm_WasiConfig_setEnv, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_WasiConfig, setStdinBytes, arginfo_class_Wasm_WasiConfig_setStdinBytes, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_WasiConfig, inheritStdin, arginfo_class_Wasm_WasiConfig_inheritStdin, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_WasiConfig, inheritStdout, arginfo_class_Wasm_WasiConfig_inheritStdout, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_WasiConfig, inheritStderr, arginfo_class_Wasm_WasiConfig_inheritStderr, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_WasiConfig, setStdoutFile, arginfo_class_Wasm_WasiConfig_setStdoutFile, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_WasiConfig, setStderrFile, arginfo_class_Wasm_WasiConfig_setStderrFile, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_WasiConfig, preopenDir, arginfo_class_Wasm_WasiConfig_preopenDir, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};
-
-/* ---- Registration ---- */
-
-void php_wasm_register_wasi_config(void)
-{
-	zend_class_entry ce;
-
-	INIT_NS_CLASS_ENTRY(ce, "Wasm", "WasiConfig", wasm_wasi_config_methods);
-	wasm_ce_WasiConfig = zend_register_internal_class(&ce);
-	wasm_ce_WasiConfig->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
-	wasm_ce_WasiConfig->create_object = php_wasm_wasi_config_create_object;
-	wasm_ce_WasiConfig->default_object_handlers = &wasm_wasi_config_handlers;
-	memcpy(&wasm_wasi_config_handlers, &std_object_handlers, sizeof(zend_object_handlers));
-	wasm_wasi_config_handlers.offset = XtOffsetOf(php_wasm_wasi_config_t, std);
-	wasm_wasi_config_handlers.free_obj = php_wasm_wasi_config_free_obj;
-	wasm_wasi_config_handlers.clone_obj = NULL;
 }

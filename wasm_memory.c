@@ -3,61 +3,6 @@
 #include <wasmtime.h>
 #include <string.h>
 
-/* ---- Arginfo ---- */
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_read, 0, 2, IS_STRING, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, length, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_write, 0, 2, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_readI32, 0, 1, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_writeI32, 0, 2, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_readI64, 0, 1, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_writeI64, 0, 2, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_readF32, 0, 1, IS_DOUBLE, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_writeF32, 0, 2, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_readF64, 0, 1, IS_DOUBLE, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_writeF64, 0, 2, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, offset, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_DOUBLE, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_size, 0, 0, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Memory_grow, 0, 1, IS_LONG, 0)
-	ZEND_ARG_TYPE_INFO(0, deltaPages, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
 /* ---- Helpers ---- */
 
 static inline void php_wasm_memory_get_context(
@@ -388,21 +333,3 @@ PHP_METHOD(Wasm_Memory, grow)
 
 	RETURN_LONG((zend_long)prev_size);
 }
-
-/* ---- Methods table ---- */
-
-const zend_function_entry wasm_memory_methods[] = {
-	PHP_ME(Wasm_Memory, read, arginfo_class_Wasm_Memory_read, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, write, arginfo_class_Wasm_Memory_write, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, readI32, arginfo_class_Wasm_Memory_readI32, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, writeI32, arginfo_class_Wasm_Memory_writeI32, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, readI64, arginfo_class_Wasm_Memory_readI64, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, writeI64, arginfo_class_Wasm_Memory_writeI64, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, readF32, arginfo_class_Wasm_Memory_readF32, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, writeF32, arginfo_class_Wasm_Memory_writeF32, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, readF64, arginfo_class_Wasm_Memory_readF64, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, writeF64, arginfo_class_Wasm_Memory_writeF64, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, size, arginfo_class_Wasm_Memory_size, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Memory, grow, arginfo_class_Wasm_Memory_grow, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};

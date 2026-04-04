@@ -2,15 +2,6 @@
 #include <Zend/zend_exceptions.h>
 #include <wasmtime.h>
 
-/* ---- Arginfo ---- */
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Func_call, 0, 0, IS_MIXED, 0)
-	ZEND_ARG_VARIADIC_TYPE_INFO(0, args, IS_MIXED, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Wasm_Func_getType, 0, 0, Wasm\\FuncType, 0)
-ZEND_END_ARG_INFO()
-
 /* ---- Methods ---- */
 
 PHP_METHOD(Wasm_Func, call)
@@ -142,11 +133,3 @@ PHP_METHOD(Wasm_Func, getType)
 	php_wasm_functype_t *ft_intern = Z_WASM_FUNCTYPE_P(return_value);
 	ft_intern->functype = wasm_functype_copy(intern->functype);
 }
-
-/* ---- Methods table ---- */
-
-const zend_function_entry wasm_func_methods[] = {
-	PHP_ME(Wasm_Func, call, arginfo_class_Wasm_Func_call, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Func, getType, arginfo_class_Wasm_Func_getType, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};

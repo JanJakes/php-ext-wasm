@@ -9,12 +9,6 @@ zend_class_entry *wasm_ce_FuncType;
 zend_class_entry *wasm_ce_GlobalType;
 zend_class_entry *wasm_ce_FrameInfo;
 
-/* ---- Object handlers ---- */
-
-static zend_object_handlers wasm_functype_handlers;
-static zend_object_handlers wasm_globaltype_handlers;
-static zend_object_handlers wasm_frameinfo_handlers;
-
 /* ---- ValType <-> wasm_valkind_t conversion ---- */
 
 /*
@@ -63,7 +57,7 @@ bool php_wasm_valkind_to_valtype_zval(wasm_valkind_t kind, zval *result)
 /* FuncType                                                                   */
 /* ========================================================================== */
 
-static zend_object *php_wasm_functype_create_object(zend_class_entry *ce)
+zend_object *php_wasm_functype_create_object(zend_class_entry *ce)
 {
 	php_wasm_functype_t *intern = zend_object_alloc(sizeof(php_wasm_functype_t), ce);
 	intern->functype = NULL;
@@ -72,7 +66,7 @@ static zend_object *php_wasm_functype_create_object(zend_class_entry *ce)
 	return &intern->std;
 }
 
-static void php_wasm_functype_free_obj(zend_object *object)
+void php_wasm_functype_free_obj(zend_object *object)
 {
 	php_wasm_functype_t *intern = php_wasm_functype_from_obj(object);
 	if (intern->functype) {
@@ -193,7 +187,7 @@ PHP_METHOD(Wasm_FuncType, __construct)
 	/* wasm_functype_new takes ownership of both vectors */
 	intern->functype = wasm_functype_new(&params_vec, &results_vec);
 	if (!intern->functype) {
-		zend_throw_exception(zend_ce_exception,
+		zend_throw_exception(wasm_ce_Exception,
 			"Failed to create FuncType", 0);
 		RETURN_THROWS();
 	}
@@ -206,7 +200,7 @@ PHP_METHOD(Wasm_FuncType, getParams)
 	php_wasm_functype_t *intern = php_wasm_functype_from_obj(Z_OBJ_P(ZEND_THIS));
 
 	if (!intern->functype) {
-		zend_throw_exception(zend_ce_exception,
+		zend_throw_exception(wasm_ce_Exception,
 			"FuncType is not initialized", 0);
 		RETURN_THROWS();
 	}
@@ -222,7 +216,7 @@ PHP_METHOD(Wasm_FuncType, getResults)
 	php_wasm_functype_t *intern = php_wasm_functype_from_obj(Z_OBJ_P(ZEND_THIS));
 
 	if (!intern->functype) {
-		zend_throw_exception(zend_ce_exception,
+		zend_throw_exception(wasm_ce_Exception,
 			"FuncType is not initialized", 0);
 		RETURN_THROWS();
 	}
@@ -231,31 +225,11 @@ PHP_METHOD(Wasm_FuncType, getResults)
 	php_wasm_valtype_vec_to_array(results, return_value);
 }
 
-/* ---- FuncType arginfo ---- */
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Wasm_FuncType___construct, 0, 0, 2)
-	ZEND_ARG_TYPE_INFO(0, params, IS_ARRAY, 0)
-	ZEND_ARG_TYPE_INFO(0, results, IS_ARRAY, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_FuncType_getParams, 0, 0, IS_ARRAY, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_FuncType_getResults, 0, 0, IS_ARRAY, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry wasm_functype_methods[] = {
-	PHP_ME(Wasm_FuncType, __construct, arginfo_class_Wasm_FuncType___construct, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_FuncType, getParams, arginfo_class_Wasm_FuncType_getParams, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_FuncType, getResults, arginfo_class_Wasm_FuncType_getResults, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};
-
 /* ========================================================================== */
 /* GlobalType                                                                 */
 /* ========================================================================== */
 
-static zend_object *php_wasm_globaltype_create_object(zend_class_entry *ce)
+zend_object *php_wasm_globaltype_create_object(zend_class_entry *ce)
 {
 	php_wasm_globaltype_t *intern = zend_object_alloc(sizeof(php_wasm_globaltype_t), ce);
 	intern->globaltype = NULL;
@@ -265,7 +239,7 @@ static zend_object *php_wasm_globaltype_create_object(zend_class_entry *ce)
 	return &intern->std;
 }
 
-static void php_wasm_globaltype_free_obj(zend_object *object)
+void php_wasm_globaltype_free_obj(zend_object *object)
 {
 	php_wasm_globaltype_t *intern = php_wasm_globaltype_from_obj(object);
 	if (intern->globaltype && intern->owned) {
@@ -291,7 +265,7 @@ PHP_METHOD(Wasm_GlobalType, getValType)
 	wasm_valkind_t kind = wasm_valtype_kind(vt);
 
 	if (!php_wasm_valkind_to_valtype_zval(kind, return_value)) {
-		zend_throw_exception(zend_ce_exception,
+		zend_throw_exception(wasm_ce_Exception,
 			"Unknown value type", 0);
 		RETURN_THROWS();
 	}
@@ -313,25 +287,11 @@ PHP_METHOD(Wasm_GlobalType, isMutable)
 	RETURN_BOOL(mut == WASM_VAR);
 }
 
-/* ---- GlobalType arginfo ---- */
-
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Wasm_GlobalType_getValType, 0, 0, Wasm\\ValType, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_GlobalType_isMutable, 0, 0, _IS_BOOL, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry wasm_globaltype_methods[] = {
-	PHP_ME(Wasm_GlobalType, getValType, arginfo_class_Wasm_GlobalType_getValType, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_GlobalType, isMutable, arginfo_class_Wasm_GlobalType_isMutable, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};
-
 /* ========================================================================== */
 /* FrameInfo                                                                  */
 /* ========================================================================== */
 
-static zend_object *php_wasm_frameinfo_create_object(zend_class_entry *ce)
+zend_object *php_wasm_frameinfo_create_object(zend_class_entry *ce)
 {
 	php_wasm_frameinfo_t *intern = zend_object_alloc(sizeof(php_wasm_frameinfo_t), ce);
 	intern->module_name = NULL;
@@ -343,7 +303,7 @@ static zend_object *php_wasm_frameinfo_create_object(zend_class_entry *ce)
 	return &intern->std;
 }
 
-static void php_wasm_frameinfo_free_obj(zend_object *object)
+void php_wasm_frameinfo_free_obj(zend_object *object)
 {
 	php_wasm_frameinfo_t *intern = php_wasm_frameinfo_from_obj(object);
 	if (intern->module_name) {
@@ -397,68 +357,4 @@ PHP_METHOD(Wasm_FrameInfo, getModuleOffset)
 	php_wasm_frameinfo_t *intern = php_wasm_frameinfo_from_obj(Z_OBJ_P(ZEND_THIS));
 
 	RETURN_LONG(intern->module_offset);
-}
-
-/* ---- FrameInfo arginfo ---- */
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_FrameInfo_getModuleName, 0, 0, IS_STRING, 1)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_FrameInfo_getFuncName, 0, 0, IS_STRING, 1)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_FrameInfo_getFuncIndex, 0, 0, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_FrameInfo_getModuleOffset, 0, 0, IS_LONG, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry wasm_frameinfo_methods[] = {
-	PHP_ME(Wasm_FrameInfo, getModuleName, arginfo_class_Wasm_FrameInfo_getModuleName, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_FrameInfo, getFuncName, arginfo_class_Wasm_FrameInfo_getFuncName, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_FrameInfo, getFuncIndex, arginfo_class_Wasm_FrameInfo_getFuncIndex, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_FrameInfo, getModuleOffset, arginfo_class_Wasm_FrameInfo_getModuleOffset, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};
-
-/* ========================================================================== */
-/* Registration                                                               */
-/* ========================================================================== */
-
-void php_wasm_register_types(void)
-{
-	zend_class_entry ce;
-
-	/* FuncType */
-	INIT_NS_CLASS_ENTRY(ce, "Wasm", "FuncType", wasm_functype_methods);
-	wasm_ce_FuncType = zend_register_internal_class(&ce);
-	wasm_ce_FuncType->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
-	wasm_ce_FuncType->create_object = php_wasm_functype_create_object;
-	wasm_ce_FuncType->default_object_handlers = &wasm_functype_handlers;
-	memcpy(&wasm_functype_handlers, &std_object_handlers, sizeof(zend_object_handlers));
-	wasm_functype_handlers.offset = XtOffsetOf(php_wasm_functype_t, std);
-	wasm_functype_handlers.free_obj = php_wasm_functype_free_obj;
-	wasm_functype_handlers.clone_obj = NULL;
-
-	/* GlobalType */
-	INIT_NS_CLASS_ENTRY(ce, "Wasm", "GlobalType", wasm_globaltype_methods);
-	wasm_ce_GlobalType = zend_register_internal_class(&ce);
-	wasm_ce_GlobalType->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
-	wasm_ce_GlobalType->create_object = php_wasm_globaltype_create_object;
-	wasm_ce_GlobalType->default_object_handlers = &wasm_globaltype_handlers;
-	memcpy(&wasm_globaltype_handlers, &std_object_handlers, sizeof(zend_object_handlers));
-	wasm_globaltype_handlers.offset = XtOffsetOf(php_wasm_globaltype_t, std);
-	wasm_globaltype_handlers.free_obj = php_wasm_globaltype_free_obj;
-	wasm_globaltype_handlers.clone_obj = NULL;
-
-	/* FrameInfo */
-	INIT_NS_CLASS_ENTRY(ce, "Wasm", "FrameInfo", wasm_frameinfo_methods);
-	wasm_ce_FrameInfo = zend_register_internal_class(&ce);
-	wasm_ce_FrameInfo->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
-	wasm_ce_FrameInfo->create_object = php_wasm_frameinfo_create_object;
-	wasm_ce_FrameInfo->default_object_handlers = &wasm_frameinfo_handlers;
-	memcpy(&wasm_frameinfo_handlers, &std_object_handlers, sizeof(zend_object_handlers));
-	wasm_frameinfo_handlers.offset = XtOffsetOf(php_wasm_frameinfo_t, std);
-	wasm_frameinfo_handlers.free_obj = php_wasm_frameinfo_free_obj;
-	wasm_frameinfo_handlers.clone_obj = NULL;
 }

@@ -2,18 +2,6 @@
 #include <Zend/zend_exceptions.h>
 #include <wasmtime.h>
 
-/* ---- Arginfo ---- */
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Global__get, 0, 0, IS_MIXED, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Global__set, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, value, IS_MIXED, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Wasm_Global__getType, 0, 0, Wasm\\GlobalType, 0)
-ZEND_END_ARG_INFO()
-
 /* ---- Methods ---- */
 
 PHP_METHOD(Wasm_Global_, get)
@@ -89,12 +77,3 @@ PHP_METHOD(Wasm_Global_, getType)
 	gt_intern->globaltype = gt;
 	gt_intern->owned = true;
 }
-
-/* ---- Methods table ---- */
-
-const zend_function_entry wasm_global_methods[] = {
-	PHP_ME(Wasm_Global_, get, arginfo_class_Wasm_Global__get, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Global_, set, arginfo_class_Wasm_Global__set, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Global_, getType, arginfo_class_Wasm_Global__getType, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};

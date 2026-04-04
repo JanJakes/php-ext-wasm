@@ -7,13 +7,10 @@
 
 zend_class_entry *wasm_ce_Module;
 
-/* ---- Object handlers ---- */
-
-static zend_object_handlers wasm_module_handlers;
 
 /* ---- Object lifecycle ---- */
 
-static zend_object *php_wasm_module_create_object(zend_class_entry *ce)
+zend_object *php_wasm_module_create_object(zend_class_entry *ce)
 {
 	php_wasm_module_t *intern = zend_object_alloc(sizeof(php_wasm_module_t), ce);
 	intern->module = NULL;
@@ -23,7 +20,7 @@ static zend_object *php_wasm_module_create_object(zend_class_entry *ce)
 	return &intern->std;
 }
 
-static void php_wasm_module_free_obj(zend_object *object)
+void php_wasm_module_free_obj(zend_object *object)
 {
 	php_wasm_module_t *intern = php_wasm_module_from_obj(object);
 	if (intern->module) {
@@ -380,74 +377,4 @@ PHP_METHOD(Wasm_Module, imports)
 	}
 
 	wasm_importtype_vec_delete(&imports);
-}
-
-/* ---- Arginfo ---- */
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Wasm_Module___construct, 0, 0, 2)
-	ZEND_ARG_OBJ_INFO(0, engine, Wasm\\Engine, 0)
-	ZEND_ARG_TYPE_INFO(0, wasm, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Wasm_Module_fromFile, 0, 2, Wasm\\Module, 0)
-	ZEND_ARG_OBJ_INFO(0, engine, Wasm\\Engine, 0)
-	ZEND_ARG_TYPE_INFO(0, path, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Wasm_Module_fromWat, 0, 2, Wasm\\Module, 0)
-	ZEND_ARG_OBJ_INFO(0, engine, Wasm\\Engine, 0)
-	ZEND_ARG_TYPE_INFO(0, wat, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Module_serialize, 0, 0, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Module_serializeToFile, 0, 1, IS_VOID, 0)
-	ZEND_ARG_TYPE_INFO(0, path, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Wasm_Module_deserialize, 0, 2, Wasm\\Module, 0)
-	ZEND_ARG_OBJ_INFO(0, engine, Wasm\\Engine, 0)
-	ZEND_ARG_TYPE_INFO(0, bytes, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Wasm_Module_deserializeFromFile, 0, 2, Wasm\\Module, 0)
-	ZEND_ARG_OBJ_INFO(0, engine, Wasm\\Engine, 0)
-	ZEND_ARG_TYPE_INFO(0, path, IS_STRING, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Module_exports, 0, 0, IS_ARRAY, 0)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Wasm_Module_imports, 0, 0, IS_ARRAY, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry wasm_module_methods[] = {
-	PHP_ME(Wasm_Module, __construct, arginfo_class_Wasm_Module___construct, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Module, fromFile, arginfo_class_Wasm_Module_fromFile, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
-	PHP_ME(Wasm_Module, fromWat, arginfo_class_Wasm_Module_fromWat, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
-	PHP_ME(Wasm_Module, serialize, arginfo_class_Wasm_Module_serialize, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Module, serializeToFile, arginfo_class_Wasm_Module_serializeToFile, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Module, deserialize, arginfo_class_Wasm_Module_deserialize, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
-	PHP_ME(Wasm_Module, deserializeFromFile, arginfo_class_Wasm_Module_deserializeFromFile, ZEND_ACC_PUBLIC | ZEND_ACC_STATIC)
-	PHP_ME(Wasm_Module, exports, arginfo_class_Wasm_Module_exports, ZEND_ACC_PUBLIC)
-	PHP_ME(Wasm_Module, imports, arginfo_class_Wasm_Module_imports, ZEND_ACC_PUBLIC)
-	PHP_FE_END
-};
-
-/* ---- Registration ---- */
-
-void php_wasm_register_module(void)
-{
-	zend_class_entry ce;
-
-	INIT_NS_CLASS_ENTRY(ce, "Wasm", "Module", wasm_module_methods);
-	wasm_ce_Module = zend_register_internal_class(&ce);
-	wasm_ce_Module->ce_flags |= ZEND_ACC_FINAL | ZEND_ACC_NOT_SERIALIZABLE;
-	wasm_ce_Module->create_object = php_wasm_module_create_object;
-	wasm_ce_Module->default_object_handlers = &wasm_module_handlers;
-	memcpy(&wasm_module_handlers, &std_object_handlers, sizeof(zend_object_handlers));
-	wasm_module_handlers.offset = XtOffsetOf(php_wasm_module_t, std);
-	wasm_module_handlers.free_obj = php_wasm_module_free_obj;
-	wasm_module_handlers.clone_obj = NULL;
 }

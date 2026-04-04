@@ -29,16 +29,12 @@ extern zend_class_entry *wasm_ce_TrapCode;
 extern zend_class_entry *wasm_ce_WasiDirPerms;
 extern zend_class_entry *wasm_ce_WasiFilePerms;
 
-void php_wasm_register_enums(void);
-
-/* Exception class entries (wasm_exceptions.c) */
+/* Exception class entries */
 extern zend_class_entry *wasm_ce_Exception;
 extern zend_class_entry *wasm_ce_CompileException;
 extern zend_class_entry *wasm_ce_LinkException;
 extern zend_class_entry *wasm_ce_TrapException;
 extern zend_class_entry *wasm_ce_ResourceLimitException;
-
-void php_wasm_register_exceptions(void);
 
 /* Type class entries (wasm_types.c) */
 extern zend_class_entry *wasm_ce_FuncType;
@@ -92,8 +88,6 @@ static inline php_wasm_frameinfo_t *php_wasm_frameinfo_from_obj(zend_object *obj
 wasm_valkind_t php_wasm_valtype_to_valkind(zend_long php_val);
 bool php_wasm_valkind_to_valtype_zval(wasm_valkind_t kind, zval *result);
 
-void php_wasm_register_types(void);
-
 /* Config class entry (wasm_config.c) */
 extern zend_class_entry *wasm_ce_Config;
 
@@ -109,8 +103,6 @@ static inline php_wasm_config_t *php_wasm_config_from_obj(zend_object *obj)
 {
 	return (php_wasm_config_t *)((char *)(obj) - XtOffsetOf(php_wasm_config_t, std));
 }
-
-void php_wasm_register_config(void);
 
 /* WasiConfig class entry (wasm_wasi_config.c) */
 extern zend_class_entry *wasm_ce_WasiConfig;
@@ -128,8 +120,6 @@ static inline php_wasm_wasi_config_t *php_wasm_wasi_config_from_obj(zend_object 
 	return (php_wasm_wasi_config_t *)((char *)(obj) - XtOffsetOf(php_wasm_wasi_config_t, std));
 }
 
-void php_wasm_register_wasi_config(void);
-
 /* Engine class entry (wasm_engine.c) */
 extern zend_class_entry *wasm_ce_Engine;
 
@@ -144,8 +134,6 @@ static inline php_wasm_engine_t *php_wasm_engine_from_obj(zend_object *obj)
 {
 	return (php_wasm_engine_t *)((char *)(obj) - XtOffsetOf(php_wasm_engine_t, std));
 }
-
-void php_wasm_register_engine(void);
 
 /* Module class entry (wasm_module.c) */
 extern zend_class_entry *wasm_ce_Module;
@@ -162,8 +150,6 @@ static inline php_wasm_module_t *php_wasm_module_from_obj(zend_object *obj)
 {
 	return (php_wasm_module_t *)((char *)(obj) - XtOffsetOf(php_wasm_module_t, std));
 }
-
-void php_wasm_register_module(void);
 
 /* Store class entry (wasm_store.c) */
 extern zend_class_entry *wasm_ce_Store;
@@ -185,8 +171,6 @@ static inline wasmtime_context_t *php_wasm_store_context(php_wasm_store_t *inter
 {
 	return wasmtime_store_context(intern->store);
 }
-
-void php_wasm_register_store(void);
 
 /* Linker class entry (wasm_linker.c) */
 extern zend_class_entry *wasm_ce_Linker;
@@ -218,7 +202,6 @@ static inline php_wasm_linker_t *php_wasm_linker_from_obj(zend_object *obj)
 	return (php_wasm_linker_t *)((char *)(obj) - XtOffsetOf(php_wasm_linker_t, std));
 }
 
-void php_wasm_register_linker(void);
 
 /* Caller class entry (wasm_caller.c) */
 extern zend_class_entry *wasm_ce_Caller;
@@ -237,7 +220,6 @@ static inline php_wasm_caller_t *php_wasm_caller_from_obj(zend_object *obj)
 	return (php_wasm_caller_t *)((char *)(obj) - XtOffsetOf(php_wasm_caller_t, std));
 }
 
-void php_wasm_register_caller(void);
 
 /* Instance class entry (wasm_instance.c) */
 extern zend_class_entry *wasm_ce_Instance;
@@ -319,20 +301,6 @@ static inline php_wasm_global_t *php_wasm_global_from_obj(zend_object *obj)
 {
 	return (php_wasm_global_t *)((char *)(obj) - XtOffsetOf(php_wasm_global_t, std));
 }
-
-void php_wasm_register_instance(void);
-
-/* Func methods (wasm_func.c) */
-extern const zend_function_entry wasm_func_methods[];
-
-/* Memory methods (wasm_memory.c) */
-extern const zend_function_entry wasm_memory_methods[];
-
-/* Global_ methods (wasm_global.c) */
-extern const zend_function_entry wasm_global_methods[];
-
-/* Table methods (wasm_table.c) */
-extern const zend_function_entry wasm_table_methods[];
 
 /* Trap helper (wasm_exceptions.c) */
 void php_wasm_throw_trap(wasm_trap_t *trap);
