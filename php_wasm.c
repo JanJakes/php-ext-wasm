@@ -1,7 +1,3 @@
-#ifdef HAVE_CONFIG_H
-#include "config.h"
-#endif
-
 #include "php_wasm.h"
 #include <Zend/zend_enum.h>
 #include <Zend/zend_exceptions.h>

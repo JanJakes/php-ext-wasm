@@ -1,7 +1,14 @@
 #ifndef PHP_WASM_H
 #define PHP_WASM_H
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #include "php.h"
+
+#ifdef HAVE_WASM
+
 #include <wasm.h>
 #include <wasi.h>
 #include <wasmtime/module.h>
@@ -316,5 +323,7 @@ void php_wasm_throw_trap(wasm_trap_t *trap);
 /* Value conversion helpers (wasm_val_conv.c) */
 bool php_wasm_val_to_zval(const wasmtime_val_t *val, zval *result, zval *store_zv);
 bool php_wasm_zval_to_val(zval *zv, wasm_valkind_t expected, wasmtime_val_t *result);
+
+#endif /* HAVE_WASM */
 
 #endif /* PHP_WASM_H */
