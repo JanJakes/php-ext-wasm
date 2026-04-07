@@ -18,10 +18,21 @@ static wasm_trap_t *php_wasm_host_callback(
 {
 	php_wasm_host_func_env_t *env = (php_wasm_host_func_env_t *)env_ptr;
 
+	/* Zero-initialize results to prevent UB from short PHP arrays */
+	if (nresults > 0) {
+		memset(results, 0, nresults * sizeof(wasmtime_val_t));
+	}
+
 	int php_argc = (int)nargs + (env->has_caller ? 1 : 0);
+	zval stack_args[8];
 	zval *php_args = NULL;
 	if (php_argc > 0) {
-		php_args = ecalloc(php_argc, sizeof(zval));
+		if (php_argc <= 8) {
+			php_args = stack_args;
+			memset(php_args, 0, php_argc * sizeof(zval));
+		} else {
+			php_args = ecalloc(php_argc, sizeof(zval));
+		}
 	}
 	int arg_offset = 0;
 
@@ -76,7 +87,7 @@ static wasm_trap_t *php_wasm_host_callback(
 		for (int i = 0; i < php_argc; i++) {
 			zval_ptr_dtor(&php_args[i]);
 		}
-		if (php_args) {
+		if (php_args && php_args != stack_args) {
 			efree(php_args);
 		}
 		zval_ptr_dtor(&retval);
@@ -87,16 +98,23 @@ static wasm_trap_t *php_wasm_host_callback(
 	const wasm_valtype_vec_t *result_types = wasm_functype_results(env->functype);
 	if (nresults == 1) {
 		wasm_valkind_t kind = wasm_valtype_kind(result_types->data[0]);
-		php_wasm_zval_to_val(&retval, kind, &results[0]);
-	} else if (nresults > 1 && Z_TYPE(retval) == IS_ARRAY) {
-		HashTable *ht = Z_ARRVAL(retval);
+		if (!php_wasm_zval_to_val(&retval, kind, &results[0])) {
+			goto trap_from_exception;
+		}
+	} else if (nresults > 1) {
+		if (Z_TYPE(retval) != IS_ARRAY
+			|| zend_hash_num_elements(Z_ARRVAL(retval)) < nresults) {
+			const char *msg =
+				"Host function must return array with correct number of elements";
+			zend_throw_exception(wasm_ce_Exception, msg, 0);
+			goto trap_from_exception;
+		}
 		for (size_t i = 0; i < nresults; i++) {
-			zval *elem = zend_hash_index_find(ht, i);
-			if (!elem) {
-				break;
-			}
+			zval *elem = zend_hash_index_find(Z_ARRVAL(retval), i);
 			wasm_valkind_t kind = wasm_valtype_kind(result_types->data[i]);
-			php_wasm_zval_to_val(elem, kind, &results[i]);
+			if (!php_wasm_zval_to_val(elem, kind, &results[i])) {
+				goto trap_from_exception;
+			}
 		}
 	}
 
@@ -111,12 +129,44 @@ static wasm_trap_t *php_wasm_host_callback(
 	for (int i = 0; i < php_argc; i++) {
 		zval_ptr_dtor(&php_args[i]);
 	}
-	if (php_args) {
+	if (php_args && php_args != stack_args) {
 		efree(php_args);
 	}
 	zval_ptr_dtor(&retval);
 
 	return NULL;
+
+trap_from_exception:
+	{
+		wasm_trap_t *trap = NULL;
+		if (EG(exception)) {
+			zval exc_msg;
+			zval *msg_prop = zend_read_property(
+				zend_ce_exception, EG(exception),
+				"message", sizeof("message") - 1, 1, &exc_msg);
+			zend_string *msg_str = zval_get_string(msg_prop);
+			trap = wasmtime_trap_new(ZSTR_VAL(msg_str), ZSTR_LEN(msg_str));
+			zend_string_release(msg_str);
+			zend_clear_exception();
+		} else {
+			const char *err = "Host function result conversion failed";
+			trap = wasmtime_trap_new(err, strlen(err));
+		}
+
+		if (env->has_caller) {
+			php_wasm_caller_t *c = Z_WASM_CALLER_P(&php_args[0]);
+			c->valid = false;
+			c->caller = NULL;
+		}
+		for (int i = 0; i < php_argc; i++) {
+			zval_ptr_dtor(&php_args[i]);
+		}
+		if (php_args && php_args != stack_args) {
+			efree(php_args);
+		}
+		zval_ptr_dtor(&retval);
+		return trap;
+	}
 }
 
 static void php_wasm_host_func_env_finalizer(void *env_ptr)
@@ -252,11 +302,7 @@ PHP_METHOD(Wasm_Linker, defineFunc)
 		}
 	}
 
-	/* Link into the Linker's list for PHP zval cleanup */
-	env->next = intern->host_funcs;
-	intern->host_funcs = env;
-
-	/* Register with Wasmtime */
+	/* Register with Wasmtime FIRST — env is not yet in our list */
 	wasmtime_error_t *error = wasmtime_linker_define_func(
 		intern->linker,
 		ZSTR_VAL(module_name), ZSTR_LEN(module_name),
@@ -267,6 +313,11 @@ PHP_METHOD(Wasm_Linker, defineFunc)
 		php_wasm_host_func_env_finalizer);
 
 	if (error) {
+		/* Clean up env manually — it was NOT added to the list */
+		zval_ptr_dtor(&env->closure);
+		wasm_functype_delete(env->functype);
+		free(env);
+
 		wasm_message_t msg;
 		wasmtime_error_message(error, &msg);
 		zend_throw_exception_ex(wasm_ce_Exception, 0, "%.*s", (int)msg.size, msg.data);
@@ -274,6 +325,10 @@ PHP_METHOD(Wasm_Linker, defineFunc)
 		wasmtime_error_delete(error);
 		RETURN_THROWS();
 	}
+
+	/* Only add to list AFTER success — avoids double-free on error */
+	env->next = intern->host_funcs;
+	intern->host_funcs = env;
 }
 
 PHP_METHOD(Wasm_Linker, instantiate)
