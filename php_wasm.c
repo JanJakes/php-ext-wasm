@@ -5,6 +5,11 @@
 #include <ext/standard/info.h>
 #include <wasmtime.h>
 
+/* No module-level functions; define the empty table for zend_module_entry */
+static const zend_function_entry ext_functions[] = {
+	ZEND_FE_END
+};
+
 /* ---- Object handlers (defined per-class .c file, declared here) ---- */
 
 extern zend_object *php_wasm_functype_create_object(zend_class_entry *ce);
@@ -144,7 +149,6 @@ PHP_MINIT_FUNCTION(wasm)
 	wasm_ce_Caller = register_class_Wasm_Caller();
 	SETUP_HANDLERS(wasm_ce_Caller, wasm_caller_handlers,
 		php_wasm_caller_t, php_wasm_caller_create_object, php_wasm_caller_free_obj);
-	wasm_ce_Caller->ce_flags |= ZEND_ACC_NO_DYNAMIC_PROPERTIES;
 
 	/* Instance and export classes */
 	wasm_ce_Func = register_class_Wasm_Func();

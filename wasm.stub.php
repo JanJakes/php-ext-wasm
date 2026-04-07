@@ -1,6 +1,6 @@
 <?php
 
-/** @generate-class-entries static */
+/** @generate-class-entries */
 
 namespace Wasm {
     enum ValType: int {
@@ -63,20 +63,29 @@ namespace Wasm {
 
     class ResourceLimitException extends TrapException {}
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class FuncType {
         public function __construct(array $params, array $results) {}
         public function getParams(): array {}
         public function getResults(): array {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class GlobalType {
         public function getValType(): ValType {}
         public function isMutable(): bool {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class FrameInfo {
         public function getModuleName(): ?string {}
         public function getFuncName(): ?string {}
@@ -84,7 +93,10 @@ namespace Wasm {
         public function getModuleOffset(): int {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Config {
         public function __construct() {}
         public function setCraneliftOptLevel(OptLevel $level): void {}
@@ -95,13 +107,19 @@ namespace Wasm {
         public function setWasmMemory64(bool $enable): void {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Engine {
         public function __construct(?Config $config = null) {}
         public function incrementEpoch(): void {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Module {
         public function __construct(Engine $engine, string $wasm) {}
         public static function fromFile(Engine $engine, string $path): Module {}
@@ -114,7 +132,10 @@ namespace Wasm {
         public function imports(): array {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Store {
         public function __construct(Engine $engine) {}
         public function setFuel(int $fuel): void {}
@@ -130,7 +151,10 @@ namespace Wasm {
         public function setWasi(WasiConfig $wasi): void {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Linker {
         public function __construct(Engine $engine) {}
         public function defineFunc(
@@ -143,7 +167,10 @@ namespace Wasm {
         public function instantiate(Store $store, Module $module): Instance {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Instance {
         public function getFunc(string $name): ?Func {}
         public function getMemory(string $name): ?Memory {}
@@ -151,13 +178,19 @@ namespace Wasm {
         public function getGlobal(string $name): ?Global_ {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Func {
         public function call(mixed ...$args): mixed {}
         public function getType(): FuncType {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Memory {
         public function read(int $offset, int $length): string {}
         public function write(int $offset, string $data): void {}
@@ -173,7 +206,10 @@ namespace Wasm {
         public function grow(int $deltaPages): int {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Table {
         public function get(int $index): mixed {}
         public function set(int $index, mixed $value): void {}
@@ -181,19 +217,28 @@ namespace Wasm {
         public function grow(int $delta, mixed $init): int {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Global_ {
         public function get(): mixed {}
         public function set(mixed $value): void {}
         public function getType(): GlobalType {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class Caller {
         public function getExport(string $name): Func|Memory|Table|Global_|null {}
     }
 
-    /** @not-serializable */
+    /**
+     * @not-serializable
+     * @strict-properties
+     */
     final class WasiConfig {
         public function __construct() {}
         public function setArgv(array $args): void {}
