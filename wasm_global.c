@@ -17,6 +17,7 @@ PHP_METHOD(Wasm_Global_, get)
 	wasmtime_global_get(ctx, &intern->global, &val);
 
 	php_wasm_val_to_zval(&val, return_value, &intern->store);
+	wasmtime_val_unroot(&val);
 }
 
 PHP_METHOD(Wasm_Global_, set)

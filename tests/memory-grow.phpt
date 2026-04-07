@@ -17,7 +17,7 @@ $linker = new Linker($engine);
 $instance = $linker->instantiate($store, $module);
 $mem = $instance->getMemory("memory");
 
-// Initial size: 1 page = 65536 bytes
+// Initial size: 1 page
 var_dump($mem->size());
 
 // Grow by 1 page, returns previous page count
@@ -69,12 +69,12 @@ try {
 }
 ?>
 --EXPECT--
-int(65536)
 int(1)
-int(131072)
+int(1)
 int(2)
 int(2)
-int(262144)
+int(2)
+int(4)
 grow beyond max threw exception
 string(7) "persist"
 string(8) "new page"

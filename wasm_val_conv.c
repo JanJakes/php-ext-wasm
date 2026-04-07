@@ -17,9 +17,7 @@ bool php_wasm_val_to_zval(const wasmtime_val_t *val, zval *result, zval *store_z
 			ZVAL_DOUBLE(result, val->of.f64);
 			return true;
 		case WASMTIME_FUNCREF: {
-			wasmtime_func_t null_func;
-			memset(&null_func, 0, sizeof(wasmtime_func_t));
-			if (memcmp(&val->of.funcref, &null_func, sizeof(wasmtime_func_t)) == 0) {
+			if (wasmtime_funcref_is_null(&val->of.funcref)) {
 				ZVAL_NULL(result);
 				return true;
 			}
@@ -70,7 +68,7 @@ bool php_wasm_zval_to_val(zval *zv, wasm_valkind_t expected, wasmtime_val_t *res
 		case WASM_FUNCREF:
 			result->kind = WASMTIME_FUNCREF;
 			if (Z_TYPE_P(zv) == IS_NULL) {
-				memset(&result->of.funcref, 0, sizeof(wasmtime_func_t));
+				wasmtime_funcref_set_null(&result->of.funcref);
 				return true;
 			}
 			if (Z_TYPE_P(zv) != IS_OBJECT || !instanceof_function(Z_OBJCE_P(zv), wasm_ce_Func)) {

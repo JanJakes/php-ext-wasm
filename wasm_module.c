@@ -264,7 +264,14 @@ PHP_METHOD(Wasm_Module, serializeToFile)
 		RETURN_THROWS();
 	}
 
-	php_stream_write(stream, bytes.data, bytes.size);
+	size_t written = php_stream_write(stream, bytes.data, bytes.size);
+	if (written != bytes.size) {
+		wasm_byte_vec_delete(&bytes);
+		php_stream_close(stream);
+		zend_throw_exception(wasm_ce_Exception, "Failed to write serialized module to file", 0);
+		RETURN_THROWS();
+	}
+
 	php_stream_close(stream);
 	wasm_byte_vec_delete(&bytes);
 }

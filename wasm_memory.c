@@ -298,7 +298,7 @@ PHP_METHOD(Wasm_Memory, size)
 	php_wasm_store_t *store_intern = Z_WASM_STORE_P(&intern->store);
 	wasmtime_context_t *ctx = php_wasm_store_context(store_intern);
 
-	RETURN_LONG((zend_long)wasmtime_memory_data_size(ctx, &intern->memory));
+	RETURN_LONG((zend_long)wasmtime_memory_size(ctx, &intern->memory));
 }
 
 PHP_METHOD(Wasm_Memory, grow)

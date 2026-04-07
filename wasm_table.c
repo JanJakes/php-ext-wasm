@@ -42,6 +42,7 @@ PHP_METHOD(Wasm_Table, get)
 	}
 
 	php_wasm_val_to_zval(&val, return_value, &intern->store);
+	wasmtime_val_unroot(&val);
 }
 
 PHP_METHOD(Wasm_Table, set)

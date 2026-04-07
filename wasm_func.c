@@ -62,7 +62,7 @@ PHP_METHOD(Wasm_Func, call)
 	if (error) {
 		wasm_message_t msg;
 		wasmtime_error_message(error, &msg);
-		zend_throw_exception_ex(wasm_ce_TrapException, 0, "%.*s", (int)msg.size, msg.data);
+		zend_throw_exception_ex(wasm_ce_Exception, 0, "%.*s", (int)msg.size, msg.data);
 		wasm_byte_vec_delete(&msg);
 		wasmtime_error_delete(error);
 		if (trap) {
@@ -108,6 +108,10 @@ PHP_METHOD(Wasm_Func, call)
 			php_wasm_val_to_zval(&wasm_results[i], &elem, &intern->store);
 			zend_hash_next_index_insert_new(Z_ARRVAL_P(return_value), &elem);
 		}
+	}
+
+	for (size_t i = 0; i < nresults; i++) {
+		wasmtime_val_unroot(&wasm_results[i]);
 	}
 
 	if (wasm_args != stack_params) {
