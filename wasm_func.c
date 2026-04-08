@@ -60,13 +60,30 @@ PHP_METHOD(Wasm_Func, call)
 		ctx, &intern->func, wasm_args, nparams, wasm_results, nresults, &trap);
 
 	if (error) {
-		wasm_message_t msg;
-		wasmtime_error_message(error, &msg);
-		zend_throw_exception_ex(wasm_ce_Exception, 0, "%.*s", (int)msg.size, msg.data);
-		wasm_byte_vec_delete(&msg);
-		wasmtime_error_delete(error);
 		if (trap) {
-			wasm_trap_delete(trap);
+			/* Error wrapping a trap — use trap path for proper TrapException */
+			wasmtime_error_delete(error);
+			php_wasm_throw_trap(trap);
+		} else {
+			/*
+			 * In Wasmtime 43+, host function traps may come back as errors
+			 * without a separate trap. Detect by checking for a WASM trace.
+			 */
+			wasm_frame_vec_t trace;
+			wasmtime_error_wasm_trace(error, &trace);
+			bool is_trap = trace.size > 0;
+			wasm_frame_vec_delete(&trace);
+
+			wasm_message_t msg;
+			wasmtime_error_message(error, &msg);
+			size_t msg_len = msg.size > 0 && msg.data[msg.size - 1] == '\0'
+				? msg.size - 1 : msg.size;
+			wasmtime_error_delete(error);
+
+			zend_throw_exception_ex(
+				is_trap ? wasm_ce_TrapException : wasm_ce_Exception,
+				0, "%.*s", (int)msg_len, msg.data);
+			wasm_byte_vec_delete(&msg);
 		}
 		if (wasm_args != stack_params) {
 			efree(wasm_args);
